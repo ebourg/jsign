@@ -44,6 +44,7 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.Assume;
 import org.junit.Test;
 
+import net.jsign.asn1.authenticode.SpcSpOpusInfo;
 import net.jsign.pe.PEFile;
 import net.jsign.timestamp.AuthenticodeTimestamper;
 import net.jsign.timestamp.TimestampingException;
@@ -83,6 +84,28 @@ public class PESignerTest {
 
             assertNotNull("signature", signature);
             assertNull("signingTime attribute found", signature.getSignerInfos().iterator().next().getSignedAttributes().get(CMSAttributes.signingTime));
+        }
+    }
+
+    @Test
+    public void testSignWithoutProgramName() throws Exception {
+        File sourceFile = new File("target/test-classes/wineyes.exe");
+        File targetFile = new File("target/test-classes/wineyes-signed-without-program-name.exe");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        PESigner signer = new PESigner(getKeyStore(), ALIAS, PRIVATE_KEY_PASSWORD).withTimestamping(false);
+
+        try (PEFile peFile = new PEFile(targetFile)) {
+            signer.sign(peFile);
+
+            SignatureAssert.assertSigned(peFile, SHA256);
+
+            // an empty SpcSpOpusInfo attribute is expected, like with signtool
+            SpcSpOpusInfo opusInfo = SignatureUtils.getSpcSpOpusInfo(peFile.getSignatures().get(0));
+            assertNotNull("SpcSpOpusInfo attribute not found", opusInfo);
+            assertNull("program name", opusInfo.getProgramName());
+            assertNull("more info", opusInfo.getMoreInfo());
         }
     }
 

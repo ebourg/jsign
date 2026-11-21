@@ -17,6 +17,8 @@
 package net.jsign.asn1.authenticode;
 
 import org.bouncycastle.asn1.ASN1Sequence;
+import org.bouncycastle.asn1.DERSet;
+import org.bouncycastle.util.encoders.Hex;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -30,5 +32,17 @@ public class SpcSpOpusInfoTest {
 
         assertEquals("program name", "Jsign", decoded.getProgramName());
         assertEquals("more info url", "https://ebourg.github.io/jsign/", decoded.getMoreInfo().getUrl());
+    }
+
+    @Test
+    public void testEncodeEmptyStructure() throws Exception {
+        SpcSpOpusInfo opusInfo = new SpcSpOpusInfo(null, (String) null);
+
+        // same encoding as signtool: an empty sequence
+        assertEquals("encoding", "3000", Hex.toHexString(new DERSet(opusInfo).getEncoded()).substring(4));
+
+        SpcSpOpusInfo decoded = SpcSpOpusInfo.parse(ASN1Sequence.getInstance(opusInfo.getEncoded()));
+        assertNull("program name", decoded.getProgramName());
+        assertNull("more info", decoded.getMoreInfo());
     }
 }

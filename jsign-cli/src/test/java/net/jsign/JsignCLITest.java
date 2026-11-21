@@ -551,10 +551,10 @@ public class JsignCLITest {
                 .havingMethodEqualTo("POST")
                 .havingPathEqualTo("/keys/test1/38ca3e3560b94086ac604c5dd21aa055/sign")
                 .havingHeaderEqualTo("Via", "1.1 JsignProxy")
-                .havingBodyEqualTo("{\"alg\":\"RS256\",\"value\":\"kSBZhCngz7tfmw+l3j1W5vHMMcGYvpijTm++fl8zANY=\"}")
+                .havingBodyEqualTo("{\"alg\":\"RS256\",\"value\":\"c1md4C4SNv94PFsxgAX1NIC8cz3hUORK6EcAvuXIsmA=\"}")
                 .respond()
                 .withStatus(200)
-                .withBody("{\"kid\":\"https://jsigntestkeyvault.vault.azure.net/keys/test1/38ca3e3560b94086ac604c5dd21aa055\",\"value\":\"CzDTijE0vOEDJTzbzhaMuF5mN-yO59DI5DaA35U8Rldj1mwwmHvH2yyLn2UA_dn2U5KjjmI5CXjf_gWa_-WZDmTxr6w-yNRUlJ4TJZBUF7tdi5MI70maZgcY3MGkXzWeAxXiKf57ZLMfJWLNGxXMrMQRJDi6XlDfmwIApxK-0gsUlZhq2GjlBZWGf7IPBr1Mk6ZeOUfPzFTrPXgFs5CBS5FMYGuujePGjVDRY-ODbs2l9JpQW-wv6lRX0bFXgzn4LwVqHOM_P-_kxBLbIV37hfnBnV_uYF3aDEYkE3I-wni8JPRr3hFsqRY5wea_HzzropDD1zQ5TNLJXdbLro0S7A\"}");
+                .withBody("{\"kid\":\"https://jsigntestkeyvault.vault.azure.net/keys/test1/38ca3e3560b94086ac604c5dd21aa055\",\"value\":\"MiZ_YXfluqyuMfR3cnChG7-K7JmU2b8SzBAc6-WOpWQwIV4GfkLcRe0A68H45Lf-XPiMPPLrs7EqOv1EAnkYDFx5AqZBTWBfoaBeqKpy30OBvNbxIsaTLsaJYGypwmHOUTP-Djz7FxQUyM0uWVfUnHUDT564gQLz0cta6PKE_oMUo9fZhpv5VQcgfrbdUlPaD_cSAOb833ZSRzPWbnqztWO6py5sUugvqGFHKhsEXesx5yrPvJTKu5HVF3QM3E8YrgnVfFK14W8oyTJmXIWQxfYpwm_CW037UmolDMqwc3mjx1758kR-9lOcf8c_LSmD_SVD18SDSK4FyLQWOmn16A\"}");
 
         HttpProxyServer proxy = DefaultHttpProxyServer.bootstrap()
                 .withPort(12543)
