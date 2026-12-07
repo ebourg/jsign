@@ -1,0 +1,5 @@
+{
+  "timestamp": "2026-12-07 04:14:05",
+  "message": "certificate.not.found cardNo: 1234567890123456, serialNo: 200771455465246612780017629313875986341570443779",
+  "path": "/scs-sign/card/1234567890123456/sign"
+}

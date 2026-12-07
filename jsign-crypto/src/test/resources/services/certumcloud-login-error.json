@@ -1,0 +1,7 @@
+{
+  "timestamp": 1796639750368,
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "No message available",
+  "path": "/idp/oauth2.0/accessToken"
+}

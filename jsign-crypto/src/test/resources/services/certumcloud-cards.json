@@ -1,0 +1,10 @@
+[
+  {
+    "cardNo": "1234567890123456",
+    "status": "ACTIVE",
+    "profile": "C",
+    "label": "Code Signing",
+    "validThru": "2031-12-07T07:42:11.6998Z",
+    "pinRequired": false
+  }
+]

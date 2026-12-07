@@ -1,0 +1,78 @@
+{
+  "cardNo": "1234567890123456",
+  "profile": "C",
+  "label": "Code Signing",
+  "status": "ACTIVE",
+  "certificates": [
+    {
+      "issuer": "CN=Jsign Code Signing Test Certificate 2024 (RSA)",
+      "serialNo": 12012179820575828247,
+      "notBefore": "2021-12-31T23:00:00.000+0000",
+      "notAfter": "2022-12-31T23:00:00.000+0000",
+      "subject": "CN=Jsign Code Signing Test Certificate 2024 (RSA)",
+      "keyUsage": {
+        "digitalSignature": true,
+        "contentCommitment": false,
+        "keyEncipherment": false,
+        "dataEncipherment": false,
+        "keyAgreement": false,
+        "keyCertSign": false,
+        "encipherOnly": false,
+        "decipherOnly": false,
+        "crlsign": false
+      },
+      "extendedKeyUsage": [
+        "1.3.6.1.5.5.7.3.3"
+      ],
+      "basicConstraints": {
+        "pathLenConstraint": -1,
+        "ca": false
+      },
+      "level": "C",
+      "fingerprint": "4eafd85b4a75ff957f294adc428abd3c46ef3c68",
+      "certificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURSakNDQWk2Z0F3SUJBZ0lKQUthejFlZFBpYWtYTUEwR0NTcUdTSWIzRFFFQkN3VUFNRGt4TnpBMUJnTlYKQkFNVExrcHphV2R1SUVOdlpHVWdVMmxuYm1sdVp5QlVaWE4wSUVObGNuUnBabWxqWVhSbElESXdNalFnS0ZKVApRU2t3SGhjTk1qRXhNak14TWpNd01EQXdXaGNOTWpJeE1qTXhNak13TURBd1dqQTVNVGN3TlFZRFZRUURFeTVLCmMybG5iaUJEYjJSbElGTnBaMjVwYm1jZ1ZHVnpkQ0JEWlhKMGFXWnBZMkYwWlNBeU1ESTBJQ2hTVTBFcE1JSUIKSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXZBZzA5MGN0MWFIU255L2kxeGs1UVZSVQpoS0xlb0FwYTZjTGc2NUdMOFJhb2lBSURCa3lkaHpWMTArOTJsVlZyRG56ZUNSZUU2dmlvbWtubDJrd0dEVklaCjlxb1RIUURtUUthS2oyZWxJSHhhR3VKcTB6R1pTYmtuZEJEa0hvT0tsQWplVVVNVzB4RXlROXlaL0F6TTVZWG4KV04zUUJIa25aZzQxNDZkazNBWFJ0ODJIMkorRDJ2OUlIOTAvZjlwZWpqcEgxRWRkUUwrUFV6UTVPMEE1UjJCVgpXRUd4RWZsMENKZ1JPbjVISC9RcW5Qb2lEdDVFZlRCdWtnUk44dWxsV2x5WXo4K2VZL0k1TGF3aVR0Vm5OTXZJCmZqbTZnLzdkWFYrRUdjODVWQkdGVXRXS0M0NG5oMG1HT0pOOHFyVGNIeVM4ZHZOdVNZamZRd2VTZ2tWSWJ3SUQKQVFBQm8xRXdUekFkQmdOVkhRNEVGZ1FVOUtjZTlYOEl1dERiS2hoVjZqcnhUMXppU1Rzd0N3WURWUjBQQkFRRApBZ2VBTUF3R0ExVWRFd0VCL3dRQ01BQXdFd1lEVlIwbEJBd3dDZ1lJS3dZQkJRVUhBd013RFFZSktvWklodmNOCkFRRUxCUUFEZ2dFQkFKdTlVQm9SNXNNWDlYTnp0YldCekwrcytHa09aTnVkRVg3ckh5RVJ6VmF5T1M0N0VSejcKL3FiSUM4ZmloZlJPY1VuRXJXRXpQTnl5bWtzZjdDeTUxa2FhVHQ2TldpMWpuM1VmMDl2b0RrMjFUSm9yQ2V3TgpPUlY0cFVEQWNYdEJxUWo1WGVkTDJSUWdleCtnUTZiVklhMEZjNDY4L3R4anVQZ3g3em84UVZSaGtwbTcxT1lnClNGZ0dzZkZvTmQ3OXM0NHh5aGNGWmUrWVVSbzRrVmpuQXZaSTBXbkVxWElsUUhKQjI3RlhCcjRtUHVmTGhiU0cKVUpLRkhrNDl5Qkt5dGVEOGtTUlkvb3F3aFdranF1bnFQOHRUTExrZlJ2b0I2TStMNjlDZGs4REgrY3RnRnNCdAp6ZURZN1c3MzVZQzFQL05lTkVCT0NTUm56ZHhjeStEL0Fubz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=",
+      "fileName": "1234567890123456_66666666-7777-8888-9999-000000000000.cer",
+      "status": "EXPIRED"
+    },
+    {
+      "issuer": "CN=Jsign Code Signing CA 2024",
+      "serialNo": 200771455465246612780017629313875986341570443779,
+      "notBefore": "2024-05-10T13:08:20.000+0000",
+      "notAfter": "2044-05-10T13:08:20.000+0000",
+      "subject": "CN=Jsign Code Signing Test Certificate 2024 (RSA)",
+      "keyUsage": {
+        "digitalSignature": true,
+        "contentCommitment": false,
+        "keyEncipherment": false,
+        "dataEncipherment": false,
+        "keyAgreement": false,
+        "keyCertSign": false,
+        "encipherOnly": false,
+        "decipherOnly": false,
+        "crlsign": false
+      },
+      "extendedKeyUsage": [
+        "1.3.6.1.5.5.7.3.3"
+      ],
+      "basicConstraints": {
+        "pathLenConstraint": -1,
+        "ca": false
+      },
+      "level": "C",
+      "fingerprint": "48cfde778040655277100b1a1f323ba42d68d61d",
+      "certificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUQ5ekNDQXQrZ0F3SUJBZ0lVSXlyblIwT3dyazJuUytyaFU0ZGtTdmJLZWdNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0pURWpNQ0VHQTFVRUF3d2FTbk5wWjI0Z1EyOWtaU0JUYVdkdWFXNW5JRU5CSURJd01qUXdIaGNOTWpRdwpOVEV3TVRNd09ESXdXaGNOTkRRd05URXdNVE13T0RJd1dqQTVNVGN3TlFZRFZRUUREQzVLYzJsbmJpQkRiMlJsCklGTnBaMjVwYm1jZ1ZHVnpkQ0JEWlhKMGFXWnBZMkYwWlNBeU1ESTBJQ2hTVTBFcE1JSUJJakFOQmdrcWhraUcKOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXBwQlM1WkNzZWNmS09SMkhCWjJwUDViU0QyM3E5T2RDWlRqTAo5ZW1EbkN3WFUxRXlIYTZNdVBzOURINzZYdDlrbkhlOExVa25YOUV6b0pVVUZpNXJNdkI4T09YajgyUGllQ1dLCjM2S000bTFlY0hGSVlpa3BsTm81SEQxcGh3d2k4ZEdMRmtXcWxVaDhEUWp1Q01RSDlhUWpvZXI1NCs3UmtZQTIKaXVDQW5IOUEva2lFRS9NcEthLzd6ZHhBRDNuZ2szd1NOM0s0ek5XelpLbzdLQlJzbzFxTGlPV2FLMFJUSW9ILwpiMlQybWo3MzJrbmNwUkI3NEVlV0xkL0lRVTNOUjAvMmNIb1ZURDcyU2pqejhMU3J1b3A2c3FTZGhiZkt4bkFQCnZSWXgzalJyL2hUVndBRklWdFcvSWhVQnJoM0ZHaHlqbllhUzM3SFVhRTRMTzB1MUR3SURBUUFCbzRJQkNUQ0MKQVFVd0NRWURWUjBUQkFJd0FEQUxCZ05WSFE4RUJBTUNCNEF3RXdZRFZSMGxCQXd3Q2dZSUt3WUJCUVVIQXdNdwpIUVlEVlIwT0JCWUVGQkxFaWc1dkZrZnhzaC9PZXk4dzVpY29NVFNUTUI4R0ExVWRJd1FZTUJhQUZPSnhTcU5UCjZWZ3FlNVJFUFR1dWlnSFU1UVQ5TUlHVkJnZ3JCZ0VGQlFjQkFRU0JpRENCaFRDQmdnWUlLd1lCQlFVSE1BS0cKZG1oMGRIQTZMeTl5WVhjdVoybDBhSFZpZFhObGNtTnZiblJsYm5RdVkyOXRMMlZpYjNWeVp5OXFjMmxuYmk5dApZWE4wWlhJdmFuTnBaMjR0WTI5eVpTOXpjbU12ZEdWemRDOXlaWE52ZFhKalpYTXZhMlY1YzNSdmNtVnpMMnB6CmFXZHVMV052WkdVdGMybG5ibWx1WnkxallTNWpaWEl3RFFZSktvWklodmNOQVFFTEJRQURnZ0VCQURYK2pWWksKNWgrR3JGTnBNMUx0akl4T2FCU01USnBCeXJlQUdzd3g2c1UwdE1yZEtSbVNKd0E0OHFhaGJLSDJYd2wvZE1CZgpPRWJISWZxcVc4dFhKNk5USXFhQXcyVG4wa1VQSDZienk3dkxYT2hSMWZJZHJFc0FWeVIzZGsxOUR1MklKYTQ0CnJCMHFyVldJWHNWVlBTV2ozUGVPajNNb2NQaDFqRk1uQTgzWlkyL2xKU09KNkJCeUlMdFRQdWlVY2tmQjZLMXkKL2Y0S01BaDY3ZXN4RjlqWUUyczBtcXR4cU5OOUhTQVNmY2YyQ3c2aG5UeDVwNVZ3Yk9pUDVaM0M0MkZ5OXRqTgp0OWNjYjZQYVAxeW43MnRRU2ZaQzRYY1JtYmlRYXVoanBoNFFvcDF0MXVyVTFnZGxGOGdEMnZEZE5hSWdLSVgyCkhuajFlWk5QNVI5VkMwOD0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=",
+      "fileName": "1234567890123456_11111111-2222-3333-4444-555555555555.cer",
+      "status": "VALID"
+    }
+  ],
+  "pinRequired": false,
+  "initialized": true,
+  "maxKeysNo": 5,
+  "maxPinPukLen": 64,
+  "minPinPukLen": 6,
+  "pukCounter": 3,
+  "maxPukCounter": 3,
+  "pinCounter": 3,
+  "maxPinCounter": 3,
+  "validThru": "2031-12-07T07:42:11.6998Z"
+}

@@ -1,0 +1,5 @@
+{
+  "timestamp": "2026-12-07 16:14:04",
+  "message": "card.not.found cardno: 1234567890123456",
+  "path": "/scs2/cards/1234567890123456/certificates"
+}

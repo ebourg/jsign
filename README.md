@@ -46,6 +46,7 @@ Jsign is free to use and licensed under the [Apache License version 2.0](https:/
     * [AWS KMS](https://aws.amazon.com/kms/)
     * [Azure Key Vault](https://azure.microsoft.com/services/key-vault/)
     * [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/)
+    * [Certum Code Signing in the Cloud](https://www.certum.eu/en/code-signing-certificates/) (SimplySign)
     * [DigiCert ONE](https://www.digicert.com/digicert-one) / [DigiCert KeyLocker](https://docs.digicert.com/en/digicert-keylocker.html)
     * [Encryption Consulting CodeSign Secure](https://www.encryptionconsulting.com/code-signing-solution/)
     * [GaraSign](https://garantir.io/garasign/)
@@ -67,6 +68,7 @@ See https://ebourg.github.io/jsign for more information.
 
 #### Version 8.0 (in development)
 
+* New signing service: Certum Code Signing in the Cloud (SimplySign)
 * New signing service: Encryption Consulting CodeSign Secure
 * New `verify` command to verify the signatures of a file and display a diagnostic of the issues found
 * New `show` command to display the signatures of a file (contributed by Daniel Schaefer)

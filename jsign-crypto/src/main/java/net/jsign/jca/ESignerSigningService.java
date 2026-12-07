@@ -18,7 +18,6 @@ package net.jsign.jca;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
 import java.security.KeyStoreException;
 import java.security.MessageDigest;
@@ -34,8 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 
 import org.bouncycastle.operator.DefaultSignatureAlgorithmIdentifierFinder;
 
@@ -207,7 +204,7 @@ public class ESignerSigningService implements SigningService {
 
         String totpsecret = (String) privateKey.getProperties().get("totpsecret");
         if (totpsecret != null) {
-            request.put("OTP", generateOTP(totpsecret));
+            request.put("OTP", TOTP.generate(Base64.getDecoder().decode(totpsecret), "HmacSHA1", System.currentTimeMillis()));
         }
 
         try {
@@ -216,21 +213,5 @@ public class ESignerSigningService implements SigningService {
         } catch (IOException e) {
             throw new GeneralSecurityException("Couldn't get signing authorization for SSL.com certificate " + privateKey.getId(), e);
         }
-    }
-
-    private String generateOTP(String secret) throws GeneralSecurityException {
-        Mac mac = Mac.getInstance("HmacSHA1");
-
-        byte[] counter = new byte[8];
-        ByteBuffer.wrap(counter).putLong(System.currentTimeMillis() / 30000);
-
-        mac.init(new SecretKeySpec(Base64.getDecoder().decode(secret), "RAW"));
-        mac.update(counter);
-        ByteBuffer hash = ByteBuffer.wrap(mac.doFinal());
-
-        int offset = hash.get(hash.capacity() - 1) & 0x0F;
-        long value = (hash.getInt(offset) & 0x7FFFFFFF) % 1000000;
-
-        return String.format("%06d", value);
     }
 }

@@ -180,7 +180,9 @@ class RESTClient {
                     conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 }
                 conn.setRequestProperty("Content-Length", String.valueOf(data.length));
-                conn.setRequestProperty("Accept", "*/*");
+                if (!conn.getRequestProperties().containsKey("Accept")) {
+                    conn.setRequestProperty("Accept", "*/*");
+                }
             }
 
             if (log.isLoggable(Level.FINEST)) {
@@ -211,6 +213,8 @@ class RESTClient {
             log.finest("Content:\n" + response);
             log.finest("");
 
+            // json-io 4.14 fails to parse the integers larger than a long, so they are turned into strings (fixed in son-io 4.103)
+            response = response.replaceAll("(:\\s*)(\\d{20,})(\\s*[,}])", "$1\"$2\"$3");
             Object value = JsonReader.jsonToJava(response);
             if (value instanceof Map) {
                 return (Map) value;

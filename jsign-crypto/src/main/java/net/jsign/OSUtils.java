@@ -24,7 +24,7 @@ import java.nio.file.FileSystems;
  *
  * @since 7.0
  */
-class OSUtils {
+public class OSUtils {
 
     /**
      * Returns the cache directory for the specified application.
