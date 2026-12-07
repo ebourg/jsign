@@ -45,6 +45,7 @@ Jsign is free to use and licensed under the [Apache License version 2.0](https:/
     * [AWS KMS](https://aws.amazon.com/kms/)
     * [Azure Key Vault](https://azure.microsoft.com/services/key-vault/)
     * [Azure Trusted Signing](https://learn.microsoft.com/en-us/azure/trusted-signing/)
+    * [Certum Code Signing in the Cloud](https://www.certum.eu/en/code-signing-certificates/) (SimplySign)
     * [DigiCert ONE](https://www.digicert.com/digicert-one) / [DigiCert KeyLocker](https://docs.digicert.com/en/digicert-keylocker.html)
     * [GaraSign](https://garantir.io/garasign/)
     * [Google Cloud KMS](https://cloud.google.com/security-key-management)
@@ -65,6 +66,7 @@ See https://ebourg.github.io/jsign for more information.
 
 #### Version 7.7 (in development)
 
+* New signing service: Certum Code Signing in the Cloud (SimplySign)
 * The bash completion script now supports the `--tsmode` and `--alg` parameters
 * Upgraded Bouncy Castle LTS to 2.73.14
 

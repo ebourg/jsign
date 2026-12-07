@@ -142,6 +142,29 @@ public class KeyStoreBuilderTest {
     }
 
     @Test
+    public void testBuildCertumCloud() throws Exception {
+        KeyStoreBuilder builder = new KeyStoreBuilder().storetype(CERTUMCLOUD);
+
+        Exception e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "storepass parameter must specify the Certum account email and the seed of the one-time passwords: <email>|<seed>", e.getMessage());
+
+        builder.storepass("ebourg@apache.org");
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "storepass parameter must specify the Certum account email and the seed of the one-time passwords: <email>|<seed>", e.getMessage());
+
+        builder.storepass("ebourg@apache.org|GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZA");
+
+        KeyStore keystore = builder.build();
+        assertNotNull("keystore", keystore);
+
+        builder.certfile(""); // empty certfile set by the JCA provider
+
+        keystore = builder.build();
+        assertNotNull("keystore", keystore);
+    }
+
+    @Test
     public void testBuildDigiCertONE() throws Exception {
         KeyStoreBuilder builder = new KeyStoreBuilder().storetype(DIGICERTONE);
 

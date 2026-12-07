@@ -91,6 +91,8 @@ Cloud key management systems:
 .br
 - AZUREKEYVAULT : Azure Key Vault key management system
 .br
+- CERTUMCLOUD   : Certum Code Signing in the Cloud (SimplySign)
+.br
 - DIGICERTONE   : DigiCert ONE Secure Software Manager
 .br
 - ESIGNER       : SSL.com eSigner
@@ -454,6 +456,44 @@ host can be specified with the --keystore parameter.
 jsign --storetype DIGICERTONE \\
       --storepass "<api-key>|/path/to/Certificate_pkcs12.p12|<password>" \\
       --alias test application.exe
+
+
+.TP
+
+Signing with Certum Code Signing in the Cloud:
+
+The Certum code signing certificates in the cloud can be used directly, without installing the SimplySign Desktop
+application. The storepass parameter is the concatenation of the email of the Certum account and the seed of the
+one-time passwords, separated by a pipe character. The seed is the value of the secret parameter in the otpauth://
+link provided by Certum to set up the authenticator application.
+
+jsign --storetype CERTUMCLOUD \\
+      --storepass "<email>|<seed>" \\
+      application.exe
+
+The keys are held by virtual cards. If the account has several cards, the card number (16 digits) is specified with
+the keystore parameter. If the card holds several certificates, the alias selects the certificate either
+by its common name, or by its SHA-1 fingerprint in hexadecimal (partial match allowed).
+
+jsign --storetype CERTUMCLOUD \\
+      --keystore <card-number> \\
+      --storepass "<email>|<seed>" \\
+      --alias <common-name-or-fingerprint> \\
+      application.exe
+
+The intermediate certificates are not returned by the service, they are either downloaded automatically or
+specified with the certfile parameter. If the certfile parameter is specified the certificate isn't fetched
+from the card, this saves a request to the service.
+
+jsign --storetype CERTUMCLOUD \\
+      --keystore <card-number> \\
+      --storepass "<email>|<seed>" \\
+      --certfile full-chain.pem \\
+      application.exe
+
+A one-time password is accepted only once by Certum, and two authentications within the same 30 seconds period
+would fail. For this reason Jsign caches the access token on the disk and reuses it for the subsequent invocations until
+it expires (after 30 minutes).
 
 
 .TP

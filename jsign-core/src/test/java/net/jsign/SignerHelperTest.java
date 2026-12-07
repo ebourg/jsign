@@ -409,6 +409,29 @@ public class SignerHelperTest {
     }
 
     @Test
+    public void testCertumCloud() throws Exception {
+        String username = System.getenv("CERTUM_USERNAME");
+        String seed = System.getenv("CERTUM_OTP_SEED");
+        assumeNotNull("CERTUM_USERNAME environment variable not defined", username);
+        assumeNotNull("CERTUM_OTP_SEED environment variable not defined", seed);
+
+        File sourceFile = new File("target/test-classes/wineyes.exe");
+        File targetFile = new File("target/test-classes/wineyes-signed-with-certumcloud.exe");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        SignerHelper helper = new SignerHelper("option")
+                .storetype("CERTUMCLOUD")
+                .storepass(username + "|" + seed)
+                .alg("SHA-256");
+
+        helper.sign(targetFile);
+
+        Signable signable = Signable.of(targetFile);
+        SignatureAssert.assertSigned(signable, SHA256);
+    }
+
+    @Test
     public void testSignWithMismatchedKeyAlgorithms() throws Exception {
         File sourceFile = new File("target/test-classes/wineyes.exe");
         File targetFile = new File("target/test-classes/wineyes-signed-mismatched-keys.exe");

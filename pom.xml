@@ -208,6 +208,7 @@
           <excludePackageNames>*.asn1.*,*.zip.*</excludePackageNames>
           <sourceFileExcludes>
             <exclude>**/ChannelUtils.java</exclude>
+            <exclude>**/OSUtils.java</exclude>
             <exclude>**/?*SignableProvider.java</exclude>
             <exclude>**/SignatureUtils.java</exclude>
           </sourceFileExcludes>

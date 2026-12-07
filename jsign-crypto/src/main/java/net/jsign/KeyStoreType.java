@@ -40,6 +40,8 @@ import net.jsign.jca.AmazonSigningService;
 import net.jsign.jca.AzureCredentials;
 import net.jsign.jca.AzureKeyVaultSigningService;
 import net.jsign.jca.AzureTrustedSigningService;
+import net.jsign.jca.CertumCloudCredentials;
+import net.jsign.jca.CertumCloudSigningService;
 import net.jsign.jca.CryptoCertumCardSigningService;
 import net.jsign.jca.DigiCertOneSigningService;
 import net.jsign.jca.ESignerSigningService;
@@ -662,6 +664,45 @@ public enum KeyStoreType {
             } catch (CardException e) {
                 throw new IllegalStateException("Failed to initialize the CryptoCertum card", e);
             }
+        }
+    },
+
+    /**
+     * Certum cloud signing service (SimplySign). The storepass parameter is the concatenation of the email of the
+     * Certum account and the base32 encoded seed of the one-time passwords, separated by a pipe character
+     * (<code>&lt;email&gt;|&lt;seed&gt;</code>). The seed is the <code>secret</code> parameter of the
+     * <code>otpauth://</code> link provided by Certum. The keystore parameter is the card number holding the key,
+     * it can be omitted if the account has only one card. The alias is either the common name of the certificate,
+     * or its SHA-1 fingerprint in hexadecimal (partial match allowed). The intermediate certificates are not returned
+     * by the service, they are either downloaded automatically or specified with the certfile parameter. If the
+     * certfile parameter is specified the certificate isn't fetched from the card, this saves a request to the service.
+     *
+     * <p>A one-time password is accepted only once by the service, the access token is therefore cached on the disk
+     * and reused by the subsequent invocations until it expires (after 30 minutes).</p>
+     */
+    CERTUMCLOUD(false, false) {
+        @Override
+        void validate(KeyStoreBuilder params) {
+            if (params.storepass() == null || params.storepass().split("\\|").length != 2) {
+                throw new IllegalArgumentException("storepass " + params.parameterName() + " must specify the Certum account email and the seed of the one-time passwords: <email>|<seed>");
+            }
+        }
+
+        @Override
+        Provider getProvider(KeyStoreBuilder params) {
+            String[] elements = params.storepass().split("\\|");
+            CertumCloudCredentials credentials = new CertumCloudCredentials(elements[0], elements[1]);
+
+            Certificate[] chain = null;
+            if (params.certfile() != null && params.certfile().isFile()) {
+                try {
+                    chain = CertificateUtils.loadCertificateChain(params.certfile());
+                } catch (IOException | CertificateException e) {
+                    throw new RuntimeException("Failed to load the certificate from " + params.certfile(), e);
+                }
+            }
+
+            return new SigningServiceJcaProvider(new CertumCloudSigningService(params.keystore(), credentials, chain));
         }
     };
 

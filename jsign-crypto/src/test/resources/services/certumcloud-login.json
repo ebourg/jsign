@@ -1,0 +1,6 @@
+{
+  "access_token": "<access_token>",
+  "token_type": "bearer",
+  "expires_in": 1800,
+  "refresh_token": "<refresh_token>"
+}
