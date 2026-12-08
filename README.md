@@ -68,6 +68,7 @@ See https://ebourg.github.io/jsign for more information.
 
 * New signing service: Certum Code Signing in the Cloud (SimplySign)
 * The bash completion script now supports the `--tsmode` and `--alg` parameters
+* Azure Artifact Signing now uses the API version 2024-06-15 (contributed by Michael Šabrňák)
 * Upgraded Bouncy Castle LTS to 2.73.14
 
 #### Version 7.6 (2026-10-12)
