@@ -63,6 +63,10 @@ See https://ebourg.github.io/jsign for more information.
 
 ## Changes
 
+#### Version 7.7 (in development)
+
+* Upgraded Bouncy Castle LTS to 2.73.14
+
 #### Version 7.6 (2026-10-12)
 
 * The Azure credentials can now be specified with `--storepass <tenantId>|<clientId>|<clientSecret>`
