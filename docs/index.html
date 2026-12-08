@@ -88,6 +88,7 @@ for various build systems (<a href="#maven">Maven</a>, <a href="#gradle">Gradle<
           <li><a href="https://www.vaultproject.io">HashiCorp Vault</a></li>
           <li><a href="https://www.signserver.org">Keyfactor SignServer</a></li>
           <li><a href="https://www.oracle.com/security/cloud-security/key-management/">Oracle Cloud KMS</a></li>
+          <li><a href="https://www.scaleway.com/en/key-manager/">Scaleway Key Manager</a></li>
           <li><a href="https://signpath.io">SignPath</a></li>
           <li><a href="https://www.ssl.com/esigner/">SSL.com eSigner</a></li>
         </ul>
@@ -215,6 +216,7 @@ scan the installdir directory recursively and sign all the DLLs found.</p>
       <li><code>GOOGLECLOUD</code>: <a href="#example-googlecloud">Google Cloud KMS</a></li>
       <li><code>HASHICORPVAULT</code>: <a href="#example-hashicorpvault">HashiCorp Vault</a></li>
       <li><code>ORACLECLOUD</code>: <a href="#example-oraclecloud">Oracle Cloud Key Management Service</a></li>
+      <li><code>SCALEWAY</code>: <a href="#example-scaleway">Scaleway Key Manager</a></li>
       <li><code>SIGNPATH</code>: <a href="#example-signpath">SignPath</a></li>
       <li><code>SIGNSERVER</code>: <a href="#example-signserver">Keyfactor SignServer</a></li>
       <li><code>TRUSTEDSIGNING</code>: <a href="#example-trustedsigning">Azure Artifact Signing</a></li>
@@ -1083,6 +1085,25 @@ of the key.</p>
   <li><code>OCI_CLI_KEY_FILE</code>: The path to the private key signing the API requests in PEM format</li>
   <li><code>OCI_CLI_PASS_PHRASE</code>: The pass phrase of the private key</li>
 </ul>
+
+
+<h4 id="example-scaleway">Signing with Scaleway Key Manager (Jsign 8.0 preview)</h4>
+
+<p><a href="https://www.scaleway.com/en/key-manager/">Scaleway Key Manager</a> stores only the private key,
+the certificate must be provided separately. The <code>keystore</code> parameter specifies the region holding the key
+(for example <code>fr-par</code>), and the <code>storepass</code> parameter the secret key of the API key. The alias
+is either the name or the id of the key.</p>
+
+<pre>
+ jsign --storetype SCALEWAY \
+       --keystore fr-par \
+       --storepass &lt;secret-key&gt; \
+       --alias &lt;key-name-or-id&gt; \
+       --certfile full-chain.pem application.exe
+</pre>
+
+<p>The digest algorithm is imposed by the algorithm of the key: SHA-256 for the RSA and P-256 keys, SHA-384 for the
+P-384 keys (the <code>--alg SHA-384</code> parameter is then required).</p>
 
 
 <h4 id="example-signpath">Signing with SignPath</h4>

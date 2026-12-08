@@ -1,0 +1,23 @@
+{
+  "srn": "srn://key-manager.scw.eu/regions/fr-par/keys/7c1d8a52-3e4f-4b6a-9d0c-2f5e8b1a6c93",
+  "id": "7c1d8a52-3e4f-4b6a-9d0c-2f5e8b1a6c93",
+  "project_id": "5f3a9c2e-1b7d-4e86-a0f4-6c8d2b9e7a15",
+  "name": "jsign-rsa-4096",
+  "usage": {
+    "asymmetric_signing": "rsa_pkcs1_4096_sha256"
+  },
+  "state": "enabled",
+  "rotation_count": 1,
+  "created_at": "2026-12-08T00:11:20.700542Z",
+  "updated_at": "2026-12-08T00:11:21.131326Z",
+  "protected": true,
+  "locked": false,
+  "description": "",
+  "tags": [],
+  "rotated_at": "2026-12-08T00:11:21.131326Z",
+  "rotation_policy": null,
+  "origin": "scaleway_kms",
+  "deletion_requested_at": null,
+  "protection_level": "software",
+  "region": "fr-par"
+}

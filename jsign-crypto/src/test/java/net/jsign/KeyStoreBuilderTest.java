@@ -178,6 +178,29 @@ public class KeyStoreBuilderTest {
     }
 
     @Test
+    public void testBuildScaleway() throws Exception {
+        KeyStoreBuilder builder = new KeyStoreBuilder().storetype(SCALEWAY);
+
+        Exception e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "keystore parameter must specify the Scaleway region (for example fr-par)", e.getMessage());
+
+        builder.keystore("fr-par");
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "storepass parameter must specify the secret key of the Scaleway API key", e.getMessage());
+
+        builder.storepass("01234567-89ab-cdef-0123-456789abcdef");
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "certfile parameter must be set", e.getMessage());
+
+        builder.certfile("keystores/jsign-test-certificate.pem");
+
+        KeyStore keystore = builder.build();
+        assertNotNull("keystore", keystore);
+    }
+
+    @Test
     public void testBuildDigiCertONE() throws Exception {
         KeyStoreBuilder builder = new KeyStoreBuilder().storetype(DIGICERTONE);
 

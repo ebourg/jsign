@@ -462,6 +462,36 @@ public class SignerHelperTest {
     }
 
     @Test
+    public void testScaleway() throws Exception {
+        String region = System.getenv("SCALEWAY_REGION");
+        String secretKey = System.getenv("SCALEWAY_SECRET_KEY");
+        String key = System.getenv("SCALEWAY_KEY");
+        String certfile = System.getenv("SCALEWAY_CERTFILE");
+        assumeNotNull("SCALEWAY_REGION environment variable not defined", region);
+        assumeNotNull("SCALEWAY_SECRET_KEY environment variable not defined", secretKey);
+        assumeNotNull("SCALEWAY_KEY environment variable not defined", key);
+        assumeNotNull("SCALEWAY_CERTFILE environment variable not defined", certfile);
+
+        File sourceFile = new File("target/test-classes/wineyes.exe");
+        File targetFile = new File("target/test-classes/wineyes-signed-with-scaleway.exe");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        SignerHelper helper = new SignerHelper("option")
+                .storetype("SCALEWAY")
+                .keystore(region)
+                .storepass(secretKey)
+                .alias(key)
+                .certfile(certfile)
+                .alg("SHA-256");
+
+        helper.sign(targetFile);
+
+        Signable signable = Signable.of(targetFile);
+        SignatureAssert.assertSigned(signable, SHA256);
+    }
+
+    @Test
     public void testSignWithMismatchedKeyAlgorithms() throws Exception {
         File sourceFile = new File("target/test-classes/wineyes.exe");
         File targetFile = new File("target/test-classes/wineyes-signed-mismatched-keys.exe");

@@ -55,6 +55,7 @@ import net.jsign.jca.OpenPGPCardSigningService;
 import net.jsign.jca.OracleCloudCredentials;
 import net.jsign.jca.OracleCloudSigningService;
 import net.jsign.jca.PIVCardSigningService;
+import net.jsign.jca.ScalewaySigningService;
 import net.jsign.jca.SignPathSigningService;
 import net.jsign.jca.SignServerCredentials;
 import net.jsign.jca.SignServerSigningService;
@@ -731,6 +732,33 @@ public enum KeyStoreType {
             }
 
             return new SigningServiceJcaProvider(new CertumCloudSigningService(params.keystore(), credentials, chain));
+        }
+    },
+
+    /**
+     * Scaleway Key Manager. Scaleway Key Manager stores only the private key, the certificate must be provided
+     * separately. The keystore parameter specifies the region holding the key (for example <code>fr-par</code>)
+     * and the storepass parameter the secret key of the API key. The alias is either the name or the id of the key.
+     * The digest algorithm is imposed by the algorithm of the key (SHA-256 for the RSA and P-256 keys, SHA-384
+     * for the P-384 keys).
+     */
+    SCALEWAY(false, false) {
+        @Override
+        void validate(KeyStoreBuilder params) {
+            if (params.keystore() == null) {
+                throw new IllegalArgumentException("keystore " + params.parameterName() + " must specify the Scaleway region (for example fr-par)");
+            }
+            if (params.storepass() == null) {
+                throw new IllegalArgumentException("storepass " + params.parameterName() + " must specify the secret key of the Scaleway API key");
+            }
+            if (params.certfile() == null) {
+                throw new IllegalArgumentException("certfile " + params.parameterName() + " must be set");
+            }
+        }
+
+        @Override
+        Provider getProvider(KeyStoreBuilder params) {
+            return new SigningServiceJcaProvider(new ScalewaySigningService(params.keystore(), params.storepass(), getCertificateStore(params)));
         }
     };
 

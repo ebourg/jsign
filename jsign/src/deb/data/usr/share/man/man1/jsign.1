@@ -168,6 +168,8 @@ HASHICORPVAULT: HashiCorp Vault
 .IP \- 2
 ORACLECLOUD   : Oracle Cloud Key Management Service
 .IP \- 2
+SCALEWAY      : Scaleway Key Manager
+.IP \- 2
 SIGNPATH      : SignPath
 .IP \- 2
 SIGNSERVER    : Keyfactor SignServer
@@ -1030,6 +1032,26 @@ OCI_CLI_KEY_FILE    : The path to the private key signing the API requests in PE
 OCI_CLI_PASS_PHRASE : The pass phrase of the private key
 .PD
 .RE
+
+
+.TP
+
+Signing with Scaleway Key Manager
+
+Scaleway Key Manager stores only the private key, the certificate must be provided separately. The keystore
+parameter specifies the region holding the key (for example fr-par), and the storepass parameter the secret
+key of the API key. The alias is either the name or the id of the key.
+
+.EX
+\&jsign --storetype SCALEWAY \\
+\&      --keystore fr-par \\
+\&      --storepass <secret-key> \\
+\&      --alias <key-name-or-id> \\
+\&      --certfile full-chain.pem application.exe
+.EE
+
+The digest algorithm is imposed by the algorithm of the key: SHA-256 for the RSA and P-256 keys, SHA-384 for the
+P-384 keys (the --alg SHA-384 parameter is then required).
 
 
 .TP

@@ -1,0 +1,97 @@
+{
+  "keys": [
+    {
+      "srn": "srn://key-manager.scw.eu/regions/fr-par/keys/7c1d8a52-3e4f-4b6a-9d0c-2f5e8b1a6c93",
+      "id": "7c1d8a52-3e4f-4b6a-9d0c-2f5e8b1a6c93",
+      "project_id": "5f3a9c2e-1b7d-4e86-a0f4-6c8d2b9e7a15",
+      "name": "jsign-rsa-4096",
+      "usage": {
+        "asymmetric_signing": "rsa_pkcs1_4096_sha256"
+      },
+      "state": "enabled",
+      "rotation_count": 1,
+      "created_at": "2026-12-08T00:11:20.700542Z",
+      "updated_at": "2026-12-08T00:11:21.131326Z",
+      "protected": true,
+      "locked": false,
+      "description": "",
+      "tags": [],
+      "rotated_at": "2026-12-08T00:11:21.131326Z",
+      "rotation_policy": null,
+      "origin": "scaleway_kms",
+      "deletion_requested_at": null,
+      "protection_level": "software",
+      "region": "fr-par"
+    },
+    {
+      "srn": "srn://key-manager.scw.eu/regions/fr-par/keys/e4b29f17-6a0d-4c38-b5e1-8d7f3a2c9046",
+      "id": "e4b29f17-6a0d-4c38-b5e1-8d7f3a2c9046",
+      "project_id": "5f3a9c2e-1b7d-4e86-a0f4-6c8d2b9e7a15",
+      "name": "jsign-ec-p384",
+      "usage": {
+        "asymmetric_signing": "ec_p384_sha384"
+      },
+      "state": "enabled",
+      "rotation_count": 1,
+      "created_at": "2026-12-08T00:17:28.575971Z",
+      "updated_at": "2026-12-08T00:17:28.593343Z",
+      "protected": true,
+      "locked": false,
+      "description": "",
+      "tags": [],
+      "rotated_at": "2026-12-08T00:17:28.593343Z",
+      "rotation_policy": null,
+      "origin": "scaleway_kms",
+      "deletion_requested_at": null,
+      "protection_level": "software",
+      "region": "fr-par"
+    },
+    {
+      "srn": "srn://key-manager.scw.eu/regions/fr-par/keys/2a9e6d04-8b3f-4f71-a5c2-d1e07b46c358",
+      "id": "2a9e6d04-8b3f-4f71-a5c2-d1e07b46c358",
+      "project_id": "5f3a9c2e-1b7d-4e86-a0f4-6c8d2b9e7a15",
+      "name": "jsign-ec-p256",
+      "usage": {
+        "asymmetric_signing": "ec_p256_sha256"
+      },
+      "state": "disabled",
+      "rotation_count": 1,
+      "created_at": "2026-12-08T00:17:28.575971Z",
+      "updated_at": "2026-12-08T00:17:28.593343Z",
+      "protected": true,
+      "locked": false,
+      "description": "",
+      "tags": [],
+      "rotated_at": "2026-12-08T00:17:28.593343Z",
+      "rotation_policy": null,
+      "origin": "scaleway_kms",
+      "deletion_requested_at": null,
+      "protection_level": "software",
+      "region": "fr-par"
+    },
+    {
+      "srn": "srn://key-manager.scw.eu/regions/fr-par/keys/9d5c3b7e-0f2a-4a64-b8d9-6e1f4c20a7b3",
+      "id": "9d5c3b7e-0f2a-4a64-b8d9-6e1f4c20a7b3",
+      "project_id": "5f3a9c2e-1b7d-4e86-a0f4-6c8d2b9e7a15",
+      "name": "jsign-rsa-pss-4096",
+      "usage": {
+        "asymmetric_signing": "rsa_pss_4096_sha256"
+      },
+      "state": "enabled",
+      "rotation_count": 1,
+      "created_at": "2026-12-08T00:11:20.700542Z",
+      "updated_at": "2026-12-08T00:11:21.131326Z",
+      "protected": true,
+      "locked": false,
+      "description": "",
+      "tags": [],
+      "rotated_at": "2026-12-08T00:11:21.131326Z",
+      "rotation_policy": null,
+      "origin": "scaleway_kms",
+      "deletion_requested_at": null,
+      "protection_level": "software",
+      "region": "fr-par"
+    }
+  ],
+  "total_count": 4
+}
