@@ -87,6 +87,7 @@ See https://ebourg.github.io/jsign for more information.
 * Azure Artifact Signing now uses the API version 2024-06-15 (contributed by Michael Šabrňák)
 * API changes:
   * The new JsignTool class provides a high level API equivalent to the command line tool
+* Upgraded Bouncy Castle LTS to 2.73.14
 
 #### Version 7.6 (2026-10-12)
 

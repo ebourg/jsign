@@ -79,7 +79,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.6.1</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -109,9 +109,12 @@
                     <exclude>font_metrics.properties</exclude>
                     <exclude>assets/org/apache/commons/math3/**</exclude>
                     <exclude>native/**</exclude>
+                    <exclude>*.so</exclude>
                     <exclude>**/bouncycastle/pqc/**</exclude>
                     <exclude>**/bouncycastle/crypto/digests/Tiger**</exclude>
                     <exclude>**/bouncycastle/crypto/digests/GOST**</exclude>
+                    <exclude>**/bouncycastle/crypto/util/OpenSSHPrivateKeyUtil*</exclude>
+                    <exclude>**/bouncycastle/crypto/util/OpenSSHPublicKeyUtil*</exclude>
                   </excludes>
                 </filter>
                 <filter>
