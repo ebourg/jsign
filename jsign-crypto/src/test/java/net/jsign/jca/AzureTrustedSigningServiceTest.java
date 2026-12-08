@@ -55,21 +55,21 @@ public class AzureTrustedSigningServiceTest {
     public void testGetCertificateChain() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(202)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
         onRequest()
                 .havingMethodEqualTo("GET")
                 .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(200)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}")
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}")
                 .thenRespond()
                 .withStatus(200)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}")
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}")
                 .thenRespond()
                 .withStatus(200)
                 .withBody(new FileReader("target/test-classes/services/trustedsigning-sign.json"));
@@ -85,6 +85,32 @@ public class AzureTrustedSigningServiceTest {
     }
 
     @Test
+    public void testGetCertificateChainCached() throws Exception {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(202)
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
+        onRequest()
+                .havingMethodEqualTo("GET")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(200)
+                .withBody(new FileReader("target/test-classes/services/trustedsigning-sign.json"));
+
+        SigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
+        Certificate[] chain1 = service.getCertificateChain("MyAccount/MyProfile");
+        Certificate[] chain2 = service.getCertificateChain("MyAccount/MyProfile");
+
+        assertNotNull("null chain", chain1);
+        assertSame("chain", chain1, chain2);
+        verifyThatRequest().havingMethodEqualTo("POST").receivedOnce();
+    }
+
+    @Test
     public void testGetCertificateChainWithAuthentication() {
         onRequest()
                 .havingMethodEqualTo("POST")
@@ -95,7 +121,7 @@ public class AzureTrustedSigningServiceTest {
                 .withBody("{\"token_type\":\"Bearer\",\"expires_in\":3599,\"access_token\":\"token\"}");
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
                 .havingHeaderEqualTo("Authorization", "Bearer token")
                 .respond()
                 .withStatus(403);
@@ -136,8 +162,8 @@ public class AzureTrustedSigningServiceTest {
     public void testGetCertificateChainWithError() {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(403);
 
@@ -160,21 +186,21 @@ public class AzureTrustedSigningServiceTest {
     public void testSign() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(202)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
         onRequest()
                 .havingMethodEqualTo("GET")
                 .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(200)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}")
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}")
                 .thenRespond()
                 .withStatus(200)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}")
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}")
                 .thenRespond()
                 .withStatus(200)
                 .withBody(new FileReader("target/test-classes/services/trustedsigning-sign.json"));
@@ -189,21 +215,54 @@ public class AzureTrustedSigningServiceTest {
     }
 
     @Test
-    public void testSignWithTimeout() throws Exception {
+    public void testSignWithNotStartedAndRunningStatus() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(202)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"NotStarted\"}");
         onRequest()
                 .havingMethodEqualTo("GET")
                 .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(200)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"NotStarted\"}")
+                .thenRespond()
+                .withStatus(200)
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"Running\"}")
+                .thenRespond()
+                .withStatus(200)
+                .withBody(new FileReader("target/test-classes/services/trustedsigning-sign.json"));
+
+        AzureTrustedSigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
+        SigningServicePrivateKey privateKey = service.getPrivateKey("MyAccount/MyProfile", null);
+
+        byte[] signature = service.sign(privateKey, "SHA256withRSA", "Hello".getBytes());
+
+        assertNotNull("null signature", signature);
+        assertEquals("length", 384, signature.length);
+        verifyThatRequest().havingMethodEqualTo("GET").receivedTimes(3);
+    }
+
+    @Test
+    public void testSignWithTimeout() throws Exception {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(202)
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
+        onRequest()
+                .havingMethodEqualTo("GET")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(200)
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
 
         AzureTrustedSigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
         service.setTimeout(2);
@@ -217,18 +276,18 @@ public class AzureTrustedSigningServiceTest {
     public void testSignWithFailure() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(202)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
         onRequest()
                 .havingMethodEqualTo("GET")
                 .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(200)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"Failed\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"Failed\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"Failed\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
 
         AzureTrustedSigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
         SigningServicePrivateKey privateKey = service.getPrivateKey("MyAccount/MyProfile", null);
@@ -250,8 +309,8 @@ public class AzureTrustedSigningServiceTest {
     public void testSignWithAuthorizationError() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
-                .havingQueryStringEqualTo("api-version=2022-06-15-preview")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
                 .respond()
                 .withStatus(404)
                 .withContentType("application/json")
@@ -265,13 +324,31 @@ public class AzureTrustedSigningServiceTest {
     }
 
     @Test
+    public void testSignWithValidationError() throws Exception {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(400)
+                .withContentType("application/json; charset=utf-8")
+                .withBody("{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"$.signatureAlgorithm\":[\"The JSON value could not be converted to Ess.Sign.Acs.CoreServices.DataContracts.SignatureAlgorithm. Path: $.signatureAlgorithm | LineNumber: 0 | BytePositionInLine: 29.\"]},\"traceId\":\"00-626c416541cf4708b708a4a79c17a226-d230f01dbd4875b5-00\"}");
+
+        AzureTrustedSigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
+        SigningServicePrivateKey privateKey = service.getPrivateKey("MyAccount/MyProfile", null);
+
+        Exception e = assertThrows(GeneralSecurityException.class, () -> service.sign(privateKey, "SHA256withRSA", "Hello".getBytes()));
+        assertEquals("message", "400 - One or more validation errors occurred.: {\"$.signatureAlgorithm\":[\"The JSON value could not be converted to Ess.Sign.Acs.CoreServices.DataContracts.SignatureAlgorithm. Path: $.signatureAlgorithm | LineNumber: 0 | BytePositionInLine: 29.\"]}", e.getCause().getMessage());
+    }
+
+    @Test
     public void testEndpointWithTrailingSlash() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")
-                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
                 .respond()
                 .withStatus(202)
-                .withBody("{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null}");
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
         onRequest()
                 .havingMethodEqualTo("GET")
                 .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
