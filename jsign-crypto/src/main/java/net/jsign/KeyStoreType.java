@@ -54,6 +54,8 @@ import net.jsign.jca.HashiCorpVaultSigningService;
 import net.jsign.jca.OpenPGPCardSigningService;
 import net.jsign.jca.OracleCloudCredentials;
 import net.jsign.jca.OracleCloudSigningService;
+import net.jsign.jca.OVHCloudCredentials;
+import net.jsign.jca.OVHCloudSigningService;
 import net.jsign.jca.PIVCardSigningService;
 import net.jsign.jca.ScalewaySigningService;
 import net.jsign.jca.SignPathSigningService;
@@ -759,6 +761,36 @@ public enum KeyStoreType {
         @Override
         Provider getProvider(KeyStoreBuilder params) {
             return new SigningServiceJcaProvider(new ScalewaySigningService(params.keystore(), params.storepass(), getCertificateStore(params)));
+        }
+    },
+
+    /**
+     * OVHcloud Key Management Service. OVHcloud KMS stores only the private key, the certificate must be provided
+     * separately. The keystore parameter specifies the region and the id of the KMS domain, separated by a slash
+     * (for example <code>eu-west-gra/01234567-89ab-cdef-0123-456789abcdef</code>). The storepass parameter specifies
+     * either a personal access token, or the client id and the client secret of a service account separated
+     * by a pipe character (<code>&lt;clientId&gt;|&lt;clientSecret&gt;</code>). The alias is either the name
+     * or the id of the key.
+     */
+    OVHCLOUD(false, false) {
+        @Override
+        void validate(KeyStoreBuilder params) {
+            if (params.keystore() == null || !params.keystore().matches("[^/]+/[^/]+")) {
+                throw new IllegalArgumentException("keystore " + params.parameterName() + " must specify the OVHcloud region and the id of the KMS domain: <region>/<domain>");
+            }
+            if (params.storepass() == null) {
+                throw new IllegalArgumentException("storepass " + params.parameterName() + " must specify the OVHcloud access token or the service account: <clientId>|<clientSecret>");
+            }
+            if (params.certfile() == null) {
+                throw new IllegalArgumentException("certfile " + params.parameterName() + " must be set");
+            }
+        }
+
+        @Override
+        Provider getProvider(KeyStoreBuilder params) {
+            String[] elements = params.keystore().split("/");
+            OVHCloudCredentials credentials = new OVHCloudCredentials(params.storepass());
+            return new SigningServiceJcaProvider(new OVHCloudSigningService(elements[0], elements[1], credentials, getCertificateStore(params)));
         }
     };
 

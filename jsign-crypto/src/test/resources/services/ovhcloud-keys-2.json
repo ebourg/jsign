@@ -1,0 +1,32 @@
+{
+  "continuation_token": "",
+  "is_truncated": false,
+  "objects_list": [
+    {
+      "attributes": {
+        "activation_date": "2026-12-08T08:56:21Z",
+        "always_sensitive": true,
+        "custom_attributes": {
+          "y-kms-key-context": "jsign-ec-p384",
+          "y-ovh-iam-urn": "urn:v1:eu:resource:okms:3f6b1c8e-2d47-4a95-b0e3-7c5a9d124f68/serviceKey/c7e2a9f4-1b36-4d58-8a0c-3e5f7b9d2c14"
+        },
+        "extractable": false,
+        "initial_date": "2026-12-08T08:56:21Z",
+        "never_extractable": true,
+        "original_creation_date": "2026-12-08T08:56:21Z",
+        "sensitive": true,
+        "state": "active"
+      },
+      "class": "KEY_PAIR",
+      "curve": "P-384",
+      "id": "c7e2a9f4-1b36-4d58-8a0c-3e5f7b9d2c14",
+      "name": "jsign-ec-p384",
+      "operations": [
+        "sign",
+        "verify"
+      ],
+      "protectionLevel": "SOFTWARE",
+      "type": "EC"
+    }
+  ]
+}

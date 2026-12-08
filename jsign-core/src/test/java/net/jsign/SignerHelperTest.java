@@ -462,6 +462,36 @@ public class SignerHelperTest {
     }
 
     @Test
+    public void testOVHCloud() throws Exception {
+        String keystore = System.getenv("OVHCLOUD_KEYSTORE");
+        String credentials = System.getenv("OVHCLOUD_CREDENTIALS");
+        String key = System.getenv("OVHCLOUD_KEY");
+        String certfile = System.getenv("OVHCLOUD_CERTFILE");
+        assumeNotNull("OVHCLOUD_KEYSTORE environment variable not defined", keystore);
+        assumeNotNull("OVHCLOUD_CREDENTIALS environment variable not defined", credentials);
+        assumeNotNull("OVHCLOUD_KEY environment variable not defined", key);
+        assumeNotNull("OVHCLOUD_CERTFILE environment variable not defined", certfile);
+
+        File sourceFile = new File("target/test-classes/wineyes.exe");
+        File targetFile = new File("target/test-classes/wineyes-signed-with-ovhcloud.exe");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        SignerHelper helper = new SignerHelper("option")
+                .storetype("OVHCLOUD")
+                .keystore(keystore)
+                .storepass(credentials)
+                .alias(key)
+                .certfile(certfile)
+                .alg("SHA-256");
+
+        helper.sign(targetFile);
+
+        Signable signable = Signable.of(targetFile);
+        SignatureAssert.assertSigned(signable, SHA256);
+    }
+
+    @Test
     public void testScaleway() throws Exception {
         String region = System.getenv("SCALEWAY_REGION");
         String secretKey = System.getenv("SCALEWAY_SECRET_KEY");

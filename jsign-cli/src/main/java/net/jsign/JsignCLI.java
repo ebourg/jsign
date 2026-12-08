@@ -104,6 +104,7 @@ public class JsignCLI {
                         + "- GOOGLECLOUD: Google Cloud KMS\n"
                         + "- HASHICORPVAULT: HashiCorp Vault\n"
                         + "- ORACLECLOUD: Oracle Cloud Key Management Service\n"
+                        + "- OVHCLOUD: OVHcloud Key Management Service\n"
                         + "- SCALEWAY: Scaleway Key Manager\n"
                         + "- SIGNPATH: SignPath\n"
                         + "- SIGNSERVER: Keyfactor SignServer\n"

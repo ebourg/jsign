@@ -168,6 +168,8 @@ HASHICORPVAULT: HashiCorp Vault
 .IP \- 2
 ORACLECLOUD   : Oracle Cloud Key Management Service
 .IP \- 2
+OVHCLOUD      : OVHcloud Key Management Service
+.IP \- 2
 SCALEWAY      : Scaleway Key Manager
 .IP \- 2
 SIGNPATH      : SignPath
@@ -1032,6 +1034,37 @@ OCI_CLI_KEY_FILE    : The path to the private key signing the API requests in PE
 OCI_CLI_PASS_PHRASE : The pass phrase of the private key
 .PD
 .RE
+
+
+.TP
+
+Signing with OVHcloud Key Management Service
+
+OVHcloud KMS stores only the private key, the certificate must be provided separately. The keystore parameter
+specifies the region and the id of the KMS domain, separated by a slash. The storepass parameter specifies
+a personal access token. The alias is either the name or the id of the key.
+
+.EX
+\&jsign --storetype OVHCLOUD \\
+\&      --keystore eu-west-gra/01234567-89ab-cdef-0123-456789abcdef \\
+\&      --storepass <personal-access-token> \\
+\&      --alias <key-name-or-id> \\
+\&      --certfile full-chain.pem application.exe
+.EE
+
+A service account can be used instead of a personal access token, the storepass parameter is then
+the concatenation of the client id and the client secret, separated by a pipe character.
+
+.EX
+\&jsign --storetype OVHCLOUD \\
+\&      --keystore eu-west-gra/01234567-89ab-cdef-0123-456789abcdef \\
+\&      --storepass "<client-id>|<client-secret>" \\
+\&      --alias <key-name-or-id> \\
+\&      --certfile full-chain.pem application.exe
+.EE
+
+The identity used must be granted the okms:apikms:serviceKey/get and okms:apikms:serviceKey/sign actions
+on the KMS domain.
 
 
 .TP

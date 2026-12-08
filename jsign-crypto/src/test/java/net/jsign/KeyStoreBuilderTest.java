@@ -178,6 +178,34 @@ public class KeyStoreBuilderTest {
     }
 
     @Test
+    public void testBuildOVHCloud() throws Exception {
+        KeyStoreBuilder builder = new KeyStoreBuilder().storetype(OVHCLOUD);
+
+        Exception e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "keystore parameter must specify the OVHcloud region and the id of the KMS domain: <region>/<domain>", e.getMessage());
+
+        builder.keystore("eu-west-gra");
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "keystore parameter must specify the OVHcloud region and the id of the KMS domain: <region>/<domain>", e.getMessage());
+
+        builder.keystore("eu-west-gra/01234567-89ab-cdef-0123-456789abcdef");
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "storepass parameter must specify the OVHcloud access token or the service account: <clientId>|<clientSecret>", e.getMessage());
+
+        builder.storepass("EU.0123456789abcdef|0123456789abcdef0123456789abcdef");
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "certfile parameter must be set", e.getMessage());
+
+        builder.certfile("keystores/jsign-test-certificate.pem");
+
+        KeyStore keystore = builder.build();
+        assertNotNull("keystore", keystore);
+    }
+
+    @Test
     public void testBuildScaleway() throws Exception {
         KeyStoreBuilder builder = new KeyStoreBuilder().storetype(SCALEWAY);
 

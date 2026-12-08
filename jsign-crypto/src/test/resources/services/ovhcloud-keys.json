@@ -1,0 +1,58 @@
+{
+  "continuation_token": "bmV4dA",
+  "is_truncated": true,
+  "objects_list": [
+    {
+      "attributes": {
+        "activation_date": "2026-12-08T08:39:02Z",
+        "always_sensitive": true,
+        "custom_attributes": {
+          "y-kms-key-context": "jsign-rsa-4096",
+          "y-ovh-iam-urn": "urn:v1:eu:resource:okms:3f6b1c8e-2d47-4a95-b0e3-7c5a9d124f68/serviceKey/a1d4e7b2-5c83-4f06-9e2a-6b8d0c3f5a71"
+        },
+        "extractable": false,
+        "initial_date": "2026-12-08T08:39:02Z",
+        "never_extractable": true,
+        "original_creation_date": "2026-12-08T08:39:02Z",
+        "sensitive": true,
+        "state": "active"
+      },
+      "class": "KEY_PAIR",
+      "id": "a1d4e7b2-5c83-4f06-9e2a-6b8d0c3f5a71",
+      "name": "jsign-rsa-4096",
+      "operations": [
+        "sign",
+        "verify"
+      ],
+      "protectionLevel": "SOFTWARE",
+      "size": 4096,
+      "type": "RSA"
+    },
+    {
+      "attributes": {
+        "activation_date": "2026-12-08T08:39:02Z",
+        "always_sensitive": true,
+        "custom_attributes": {
+          "y-kms-key-context": "jsign-aes-256",
+          "y-ovh-iam-urn": "urn:v1:eu:resource:okms:3f6b1c8e-2d47-4a95-b0e3-7c5a9d124f68/serviceKey/e9b3d5f7-4a20-4c61-8d7e-1f2a3b4c5d6e"
+        },
+        "extractable": false,
+        "initial_date": "2026-12-08T08:39:02Z",
+        "never_extractable": true,
+        "original_creation_date": "2026-12-08T08:39:02Z",
+        "sensitive": true,
+        "state": "active"
+      },
+      "class": "SECRET_KEY",
+      "id": "e9b3d5f7-4a20-4c61-8d7e-1f2a3b4c5d6e",
+      "name": "jsign-aes-256",
+      "operations": [
+        "encrypt",
+        "decrypt"
+      ],
+      "protectionLevel": "SOFTWARE",
+      "size": 256,
+      "type": "oct"
+    }
+  ]
+}

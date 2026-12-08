@@ -54,6 +54,7 @@ Jsign is free to use and licensed under the [Apache License version 2.0](https:/
     * [HashiCorp Vault](https://www.vaultproject.io/)
     * [Keyfactor SignServer](https://www.signserver.org)
     * [Oracle Cloud KMS](https://www.oracle.com/security/cloud-security/key-management/)
+    * [OVHcloud KMS](https://www.ovhcloud.com/en/identity-security-operations/key-management-service/)
     * [Scaleway Key Manager](https://www.scaleway.com/en/key-manager/)
     * [SignPath](https://signpath.io)
     * [SSL.com eSigner](https://www.ssl.com/esigner/)
@@ -71,6 +72,7 @@ See https://ebourg.github.io/jsign for more information.
 
 * New signing service: Certum Code Signing in the Cloud (SimplySign)
 * New signing service: Encryption Consulting CodeSign Secure
+* New signing service: OVHcloud Key Management Service
 * New signing service: Scaleway Key Manager
 * New `verify` command to verify the signatures of a file and display a diagnostic of the issues found
 * New `show` command to display the signatures of a file (contributed by Daniel Schaefer)
