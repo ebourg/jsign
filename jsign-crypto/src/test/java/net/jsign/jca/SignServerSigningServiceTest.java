@@ -89,6 +89,36 @@ public class SignServerSigningServiceTest {
     }
 
     @Test
+    public void testContainsAlias() throws Exception {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/rest/v1/workers/default/process")
+                .respond()
+                .withStatus(200)
+                .withBody(new FileReader("target/test-classes/services/signserver-plainworker-process.json"));
+
+        SigningService service = new SignServerSigningService("http://localhost:" + port(), new SignServerCredentials("username", null, null));
+
+        assertTrue("alias not found", service.containsAlias("default"));
+    }
+
+    @Test
+    public void testContainsAliasWithInvalidAlias() {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/rest/v1/workers/default/process")
+                .respond()
+                .withStatus(404)
+                .withContentType("application/json")
+                .withBody("{\"error\": \"No such worker\"}");
+
+        SigningService service = new SignServerSigningService("http://localhost:" + port(), new SignServerCredentials("username", null, null));
+
+        Exception e = assertThrows(KeyStoreException.class, () -> service.containsAlias("default"));
+        assertEquals("message", "No such worker", e.getCause().getMessage());
+    }
+
+    @Test
     public void testGetPrivateKey() throws Exception {
         onRequest()
                 .havingMethodEqualTo("POST")

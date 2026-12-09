@@ -111,6 +111,45 @@ public class AzureTrustedSigningServiceTest {
     }
 
     @Test
+    public void testContainsAlias() throws Exception {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(202)
+                .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"result\":{\"operationId\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\",\"signature\":null,\"signingCertificate\":null,\"counterSignature\":null},\"errorResponse\":null}");
+        onRequest()
+                .havingMethodEqualTo("GET")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(200)
+                .withBody(new FileReader("target/test-classes/services/trustedsigning-sign.json"));
+
+        SigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
+
+        assertTrue("alias not found", service.containsAlias("MyAccount/MyProfile"));
+        assertNotNull("chain not cached", service.getCertificateChain("MyAccount/MyProfile"));
+        verifyThatRequest().havingMethodEqualTo("POST").receivedOnce();
+    }
+
+    @Test
+    public void testContainsAliasWithError() {
+        onRequest()
+                .havingMethodEqualTo("POST")
+                .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                .havingQueryStringEqualTo("api-version=2024-06-15")
+                .respond()
+                .withStatus(403);
+
+        SigningService service = new AzureTrustedSigningService("http://localhost:" + port(), "token");
+
+        Exception e = assertThrows(KeyStoreException.class, () -> service.containsAlias("MyAccount/MyProfile"));
+        assertEquals("message", "Unable to retrieve the certificate chain 'MyAccount/MyProfile'", e.getMessage());
+    }
+
+    @Test
     public void testGetCertificateChainWithAuthentication() {
         onRequest()
                 .havingMethodEqualTo("POST")

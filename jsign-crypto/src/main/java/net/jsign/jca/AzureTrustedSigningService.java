@@ -123,6 +123,11 @@ public class AzureTrustedSigningService implements SigningService {
     }
 
     @Override
+    public boolean containsAlias(String alias) throws KeyStoreException {
+        return getCertificateChain(alias) != null;
+    }
+
+    @Override
     public Certificate[] getCertificateChain(String alias) throws KeyStoreException {
         if (!certificates.containsKey(alias)) {
             try {
