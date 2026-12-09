@@ -16,6 +16,7 @@
 
 package net.jsign.jca;
 
+import java.io.FileReader;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.Signature;
@@ -26,6 +27,7 @@ import net.jsign.DigestAlgorithm;
 import net.jsign.KeyStoreType;
 import net.jsign.YubikeyTest;
 
+import static net.jadler.Jadler.*;
 import static org.junit.Assert.*;
 
 public class JsignJcaProviderTest {
@@ -102,5 +104,48 @@ public class JsignJcaProviderTest {
         signature.update("Lorem ipsum dolor sit amet".getBytes());
 
         assertNotNull("Signature", signature.sign());
+    }
+
+    @Test
+    public void testContainsAliasPKCS12() throws Exception {
+        JsignJcaProvider provider = new JsignJcaProvider("../jsign-core/src/test/resources/keystores/keystore.p12");
+
+        KeyStore keystore = KeyStore.getInstance("PKCS12", provider);
+        keystore.load(null, "password".toCharArray());
+
+        assertTrue("alias not found", keystore.containsAlias("test"));
+        assertTrue("not a key entry", keystore.isKeyEntry("test"));
+        assertFalse("unknown alias found", keystore.containsAlias("unknown"));
+        assertFalse("unknown alias is a key entry", keystore.isKeyEntry("unknown"));
+    }
+
+    @Test
+    public void testContainsAliasTrustedSigning() throws Exception {
+        initJadler().withDefaultResponseStatus(404);
+        try {
+            onRequest()
+                    .havingMethodEqualTo("POST")
+                    .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile:sign")
+                    .respond()
+                    .withStatus(202)
+                    .withBody("{\"id\":\"1f234bd9-16cf-4283-9ee6-a460d31207bb\",\"status\":\"InProgress\"}");
+            onRequest()
+                    .havingMethodEqualTo("GET")
+                    .havingPathEqualTo("/codesigningaccounts/MyAccount/certificateprofiles/MyProfile/sign/1f234bd9-16cf-4283-9ee6-a460d31207bb")
+                    .respond()
+                    .withStatus(200)
+                    .withBody(new FileReader("target/test-classes/services/trustedsigning-sign.json"));
+
+            JsignJcaProvider provider = new JsignJcaProvider("http://localhost:" + port());
+
+            KeyStore keystore = KeyStore.getInstance("TRUSTEDSIGNING", provider);
+            keystore.load(null, "token".toCharArray());
+
+            // apksigner checks if the alias is a key entry before signing (#292)
+            assertTrue("alias not found", keystore.containsAlias("MyAccount/MyProfile"));
+            assertTrue("not a key entry", keystore.isKeyEntry("MyAccount/MyProfile"));
+        } finally {
+            closeJadler();
+        }
     }
 }

@@ -40,6 +40,16 @@ public interface SigningService {
     List<String> aliases() throws KeyStoreException;
 
     /**
+     * Tells if the alias specified exists.
+     *
+     * @param alias the name of the certificate
+     * @since 8.0
+     */
+    default boolean containsAlias(String alias) throws KeyStoreException {
+        return aliases().contains(alias);
+    }
+
+    /**
      * Returns the certificate chain for the alias specified.
      *
      * @param alias the name of the certificate

@@ -86,8 +86,10 @@ See https://ebourg.github.io/jsign for more information.
 * The bash completion script now supports the `--tsmode` and `--alg` parameters
 * Azure Artifact Signing now uses the API version 2024-06-15 (contributed by Michael Šabrňák)
 * The signatures modified by the `tag` command are no longer ignored by Windows
+* The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
 * API changes:
   * The new JsignTool class provides a high level API equivalent to the command line tool
+  * New `SigningService.containsAlias(String)` method for the signing services unable to list their aliases
 * Upgraded Bouncy Castle LTS to 2.73.14
 
 #### Version 7.6 (2026-10-12)

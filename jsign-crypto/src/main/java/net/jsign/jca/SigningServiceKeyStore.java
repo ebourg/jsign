@@ -58,6 +58,17 @@ class SigningServiceKeyStore extends AbstractKeyStoreSpi {
         return aliases;
     }
 
+    @Override
+    public boolean engineContainsAlias(String alias) {
+        boolean contains = false;
+        try {
+            contains = service.containsAlias(alias);
+        } catch (KeyStoreException e) {
+            rethrow(e);
+        }
+        return contains;
+    }
+
     private static <T extends Throwable> void rethrow(Throwable t) throws T {
         throw (T) t;
     }
