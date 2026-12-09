@@ -201,6 +201,10 @@ public class SignatureUtils {
             unsignedAttributes = unsignedAttributes.remove(oid);
         }
 
+        if (signerInformation.getUnsignedAttributes().size() == unsignedAttributes.size()) {
+            return signature;
+        }
+
         signerInformation = SignerInformation.replaceUnsignedAttributes(signerInformation, unsignedAttributes);
         return CMSSignedData.replaceSigners(signature, new SignerInformationStore(signerInformation)).asVersion(1);
     }

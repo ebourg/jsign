@@ -607,7 +607,7 @@ class SignerHelper {
 
         signers.remove(signer);
         signers.add(SignerInformation.replaceUnsignedAttributes(signer, attributes));
-        return CMSSignedData.replaceSigners(signature, new SignerInformationStore(signers));
+        return CMSSignedData.replaceSigners(signature, new SignerInformationStore(signers)).asVersion(1);
     }
 
     private ASN1Encodable getTagValue() throws IOException {

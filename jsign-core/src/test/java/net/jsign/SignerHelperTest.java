@@ -652,6 +652,7 @@ public class SignerHelperTest {
 
         try (Signable signable = Signable.of(targetFile)) {
             CMSSignedData signature = signable.getSignatures().get(0);
+            assertEquals("SignedData version", 1, signature.getVersion());
             SignerInformation signerInfo = signature.getSignerInfos().getSigners().iterator().next();
             Attribute attribute = signerInfo.getUnsignedAttributes().get(AuthenticodeObjectIdentifiers.JSIGN_UNSIGNED_DATA_OBJID);
             assertNotNull("Unsigned attribute not found", attribute);
