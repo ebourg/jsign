@@ -147,6 +147,24 @@ public class JsignJcaProvider extends Provider {
         }
 
         @Override
+        public boolean engineContainsAlias(String alias) {
+            try {
+                return getKeyStore().containsAlias(alias);
+            } catch (KeyStoreException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        @Override
+        public boolean engineIsKeyEntry(String alias) {
+            try {
+                return getKeyStore().isKeyEntry(alias);
+            } catch (KeyStoreException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        @Override
         public void engineLoad(InputStream stream, char[] password) {
             if (password != null) {
                 builder.storepass(new String(password));
