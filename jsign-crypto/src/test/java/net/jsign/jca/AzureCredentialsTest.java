@@ -95,6 +95,56 @@ public class AzureCredentialsTest {
     }
 
     @Test
+    public void testValidate() {
+        long now = System.currentTimeMillis() / 1000;
+        new AzureCredentials(JWTTest.token("{\"aud\":\"https://vault.azure.net\",\"exp\":" + (now + 3600) + "}")).validate("https://vault.azure.net");
+        new AzureCredentials("opaque-token").validate("https://vault.azure.net");
+    }
+
+    @Test
+    public void testValidateExpired() {
+        AzureCredentials credentials = new AzureCredentials(JWTTest.token("{\"aud\":\"https://vault.azure.net\",\"exp\":1733409130}"));
+        Exception e = assertThrows(IllegalArgumentException.class, () -> credentials.validate("https://vault.azure.net"));
+        assertEquals("message", "The Azure access token expired on 2024-12-05T14:32:10Z", e.getMessage());
+    }
+
+    @Test
+    public void testValidateWrongAudience() {
+        long now = System.currentTimeMillis() / 1000;
+        AzureCredentials credentials = new AzureCredentials(JWTTest.token("{\"aud\":\"https://vault.azure.net\",\"exp\":" + (now + 3600) + "}"));
+        Exception e = assertThrows(IllegalArgumentException.class, () -> credentials.validate("https://codesigning.azure.net"));
+        assertEquals("message", "The Azure access token was issued for https://vault.azure.net instead of https://codesigning.azure.net", e.getMessage());
+    }
+
+    @Test
+    public void testValidateApplicationIdAudience() {
+        long now = System.currentTimeMillis() / 1000;
+        new AzureCredentials(JWTTest.token("{\"aud\":\"cfa8b339-82a2-471a-a3c9-0fc0be7a4093\",\"exp\":" + (now + 3600) + "}")).validate("https://vault.azure.net", "cfa8b339-82a2-471a-a3c9-0fc0be7a4093");
+    }
+
+    @Test
+    public void testValidateUnknownApplicationIdAudience() {
+        long now = System.currentTimeMillis() / 1000;
+        AzureCredentials credentials = new AzureCredentials(JWTTest.token("{\"aud\":\"cfa8b339-82a2-471a-a3c9-0fc0be7a4093\",\"exp\":" + (now + 3600) + "}"));
+        Exception e = assertThrows(IllegalArgumentException.class, () -> credentials.validate("https://codesigning.azure.net"));
+        assertEquals("message", "The Azure access token was issued for cfa8b339-82a2-471a-a3c9-0fc0be7a4093 instead of https://codesigning.azure.net", e.getMessage());
+    }
+
+    @Test
+    public void testValidateWithoutAudience() {
+        long now = System.currentTimeMillis() / 1000;
+        AzureCredentials credentials = new AzureCredentials(JWTTest.token("{\"exp\":" + (now + 3600) + "}"));
+        Exception e = assertThrows(IllegalArgumentException.class, () -> credentials.validate("https://codesigning.azure.net"));
+        assertEquals("message", "The Azure access token was issued for null instead of https://codesigning.azure.net", e.getMessage());
+    }
+
+    @Test
+    public void testValidateWithClientCredentials() {
+        getCredentials().validate("https://vault.azure.net");
+        verifyThatRequest().receivedNever();
+    }
+
+    @Test
     public void testParseCredentials() {
         AzureCredentials credentials = new AzureCredentials("tenant|client|secret");
         assertEquals("tenant id", "tenant", credentials.getTenantId());

@@ -362,6 +362,9 @@ public enum KeyStoreType {
             if (params.storepass() != null && params.storepass().contains("|") && params.storepass().split("\\|").length != 3) {
                 throw new IllegalArgumentException("storepass " + params.parameterName() + " must specify the Azure access token or the Azure credentials: <tenantId>|<clientId>|<clientSecret>");
             }
+            if (params.storepass() != null) {
+                new AzureCredentials(params.storepass()).validate("https://vault.azure.net", "cfa8b339-82a2-471a-a3c9-0fc0be7a4093");
+            }
         }
 
         @Override
@@ -544,6 +547,9 @@ public enum KeyStoreType {
             }
             if (params.storepass() != null && params.storepass().contains("|") && params.storepass().split("\\|").length != 3) {
                 throw new IllegalArgumentException("storepass " + params.parameterName() + " must specify the Azure access token or the Azure credentials: <tenantId>|<clientId>|<clientSecret>");
+            }
+            if (params.storepass() != null) {
+                new AzureCredentials(params.storepass()).validate("https://codesigning.azure.net");
             }
         }
 

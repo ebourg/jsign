@@ -25,6 +25,7 @@ import org.apache.commons.io.FileUtils;
 import org.junit.Assume;
 import org.junit.Test;
 
+import net.jsign.jca.JWTTest;
 import net.jsign.jca.OpenPGPCardTest;
 import net.jsign.jca.PIVCardTest;
 
@@ -134,6 +135,16 @@ public class KeyStoreBuilderTest {
 
         e = assertThrows(IllegalArgumentException.class, builder::build);
         assertEquals("message", "storepass parameter must specify the Azure access token or the Azure credentials: <tenantId>|<clientId>|<clientSecret>", e.getMessage());
+
+        builder.storepass(JWTTest.token("{\"aud\":\"https://vault.azure.net\",\"exp\":1733409130}"));
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "The Azure access token expired on 2024-12-05T14:32:10Z", e.getMessage());
+
+        builder.storepass(JWTTest.token("{\"aud\":\"https://codesigning.azure.net\"}"));
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "The Azure access token was issued for https://codesigning.azure.net instead of https://vault.azure.net", e.getMessage());
 
         builder.storepass("0123456789ABCDEF");
 
@@ -363,6 +374,16 @@ public class KeyStoreBuilderTest {
 
         e = assertThrows(IllegalArgumentException.class, builder::build);
         assertEquals("message", "storepass parameter must specify the Azure access token or the Azure credentials: <tenantId>|<clientId>|<clientSecret>", e.getMessage());
+
+        builder.storepass(JWTTest.token("{\"aud\":\"https://codesigning.azure.net\",\"exp\":1733409130}"));
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "The Azure access token expired on 2024-12-05T14:32:10Z", e.getMessage());
+
+        builder.storepass(JWTTest.token("{\"aud\":\"cfa8b339-82a2-471a-a3c9-0fc0be7a4093\"}"));
+
+        e = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("message", "The Azure access token was issued for cfa8b339-82a2-471a-a3c9-0fc0be7a4093 instead of https://codesigning.azure.net", e.getMessage());
 
         builder.storepass("0123456789ABCDEF");
 

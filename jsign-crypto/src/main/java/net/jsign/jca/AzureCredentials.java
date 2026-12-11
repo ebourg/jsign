@@ -17,6 +17,7 @@
 package net.jsign.jca;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -115,6 +116,35 @@ public class AzureCredentials {
         }
 
         return token;
+    }
+
+    /**
+     * Checks the expiration and the audience of the access token provided by the user. The token is
+     * ignored if it isn't a JWT.
+     *
+     * @param audiences the audiences accepted for the resource (its URL, or the id of its application)
+     * @throws IllegalArgumentException if the token has expired or was issued for another resource
+     * @since 8.0
+     */
+    public void validate(String... audiences) {
+        if (token == null) {
+            return;
+        }
+
+        JWT jwt;
+        try {
+            jwt = JWT.parse(token);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+
+        if (jwt.isExpired()) {
+            throw new IllegalArgumentException("The Azure access token expired on " + Instant.ofEpochSecond(jwt.getExpiration()));
+        }
+
+        if (!jwt.hasAudience(audiences)) {
+            throw new IllegalArgumentException("The Azure access token was issued for " + jwt.getAudience() + " instead of " + audiences[0]);
+        }
     }
 
     /**
