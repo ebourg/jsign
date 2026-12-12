@@ -133,7 +133,7 @@ public class MSIFile implements Signable {
             public void close() { }
         };
         try {
-            this.fsRead = new POIFSFileSystem(in);
+            this.fsRead = new TrimmablePOIFSFileSystem(in);
             this.fsWrite = fsRead;
         } catch (NegativeArraySizeException | IndexOutOfBoundsException | IllegalStateException | ClassCastException e) {
             throw new IOException("MSI file format error", e);
@@ -292,7 +292,7 @@ public class MSIFile implements Signable {
         } else {
             channel.position(0);
             fsWrite.writeFilesystem(Channels.newOutputStream(channel));
-            channel.truncate(channel.position());
+            channel.truncate(((TrimmablePOIFSFileSystem) fsWrite).getTrimmedSize());
         }
     }
 }
