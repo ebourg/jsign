@@ -911,6 +911,11 @@ public enum KeyStoreType {
                 return null;
             }
 
+            // The certfile path is empty with the JCA provider (the certificate chain is given to the signing tool, see #271)
+            if (params.certfile().getPath().isEmpty()) {
+                return null;
+            }
+
             try {
                 return CertificateChain.load(params.certfile()).toArray();
             } catch (IOException | CertificateException e) {

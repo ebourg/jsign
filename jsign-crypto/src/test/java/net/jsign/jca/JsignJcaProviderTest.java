@@ -120,6 +120,17 @@ public class JsignJcaProviderTest {
     }
 
     @Test
+    public void testCertificateChainGoogleCloud() throws Exception {
+        JsignJcaProvider provider = new JsignJcaProvider("projects/fifth-glazing-123/locations/global/keyRings/jsignkeyring");
+
+        KeyStore keystore = KeyStore.getInstance("GOOGLECLOUD", provider);
+        keystore.load(null, "token".toCharArray());
+
+        // the certificate chain is given to jarsigner and not to the keystore (#271)
+        assertNull("certificate chain", keystore.getCertificateChain("test/cryptoKeyVersions/1"));
+    }
+
+    @Test
     public void testContainsAliasTrustedSigning() throws Exception {
         initJadler().withDefaultResponseStatus(404);
         try {
