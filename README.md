@@ -71,6 +71,7 @@ See https://ebourg.github.io/jsign for more information.
 * Azure Artifact Signing now uses the API version 2024-06-15 (contributed by Michael Šabrňák)
 * The signatures modified by the `tag` command are no longer ignored by Windows
 * The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
+* The JCA provider no longer requires the algorithm to be appended to the alias when signing with Google Cloud KMS
 * API changes:
   * New `SigningService.containsAlias(String)` method for the signing services unable to list their aliases
 * Upgraded Bouncy Castle LTS to 2.73.14
