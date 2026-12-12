@@ -78,10 +78,10 @@ public class MSIFile implements Signable {
      * this leads to OOM errors when the file is parsed.
      * See https://github.com/ebourg/jsign/issues/82 for more info.
      */
-    private POIFSFileSystem fsRead;
+    private TrimmablePOIFSFileSystem fsRead;
 
     /** The POI filesystem used for writing to the file */
-    private POIFSFileSystem fsWrite;
+    private TrimmablePOIFSFileSystem fsWrite;
 
     /** The channel used for in-memory signing */
     private SeekableByteChannel channel;
@@ -114,7 +114,7 @@ public class MSIFile implements Signable {
     public MSIFile(File file) throws IOException {
         this.file = file;
         try {
-            this.fsRead = new POIFSFileSystem(file, true);
+            this.fsRead = new TrimmablePOIFSFileSystem(file, true);
             this.fsWrite = fsRead;
         } catch (NegativeArraySizeException | IndexOutOfBoundsException | IllegalStateException | ClassCastException e) {
             throw new IOException("MSI file format error", e);
@@ -164,6 +164,16 @@ public class MSIFile implements Signable {
         } catch (FileNotFoundException e) {
             return false;
         }
+    }
+
+    /**
+     * Returns the size of the data located after the last sector used by the file structure.
+     *
+     * @since 8.0
+     */
+    public long getTrailingDataSize() throws IOException {
+        long size = channel != null ? channel.size() : file.length();
+        return Math.max(0, size - fsRead.getTrimmedSize());
     }
 
     @Override
@@ -285,14 +295,14 @@ public class MSIFile implements Signable {
 
             fsRead.close();
             try {
-                fsRead = new POIFSFileSystem(file, true);
+                fsRead = new TrimmablePOIFSFileSystem(file, true);
             } catch (IndexOutOfBoundsException e) {
                 throw new IOException("MSI file format error", e);
             }
         } else {
             channel.position(0);
             fsWrite.writeFilesystem(Channels.newOutputStream(channel));
-            channel.truncate(((TrimmablePOIFSFileSystem) fsWrite).getTrimmedSize());
+            channel.truncate(fsWrite.getTrimmedSize());
         }
     }
 }

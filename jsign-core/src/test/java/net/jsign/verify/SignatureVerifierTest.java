@@ -281,6 +281,43 @@ public class SignatureVerifierTest {
     }
 
     @Test
+    public void testVerifyMSIWithTrailingSector() throws Exception {
+        testVerifyMSIWithTrailingData(4096);
+    }
+
+    @Test
+    public void testVerifyMSIWithTrailingBytes() throws Exception {
+        testVerifyMSIWithTrailingData(10);
+    }
+
+    private void testVerifyMSIWithTrailingData(int trailingDataSize) throws Exception {
+        File srcFile = new File("target/test-classes/minimal.msi");
+        File destFile = new File("target/test-classes/minimal-verified-with-trailing-data.msi");
+        FileUtils.copyFile(srcFile, destFile);
+
+        AuthenticodeSigner signer = new AuthenticodeSigner(getKeyStore(), ALIAS, PRIVATE_KEY_PASSWORD).withTimestamping(false);
+
+        try (Signable signable = Signable.of(destFile)) {
+            signer.sign(signable);
+        }
+
+        try (SeekableByteChannel channel = Files.newByteChannel(destFile.toPath(), StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
+            channel.write(ByteBuffer.allocate(trailingDataSize));
+        }
+
+        try (Signable signable = Signable.of(destFile)) {
+            SignatureVerifier verifier = new SignatureVerifier();
+            verifier.addTrustedCertificate(loadCertificate("target/test-classes/keystores/jsign-root-ca.pem"));
+            VerificationResult result = verifier.verify(signable);
+            assertFalse("Verification should have failed for a MSI file with trailing data", result.isValid());
+
+            CheckResult checkResult = result.getSignatureVerifications().get(0).getIssues().get(0);
+            assertEquals("verification rule", "MSI Structure", checkResult.getRule());
+            assertEquals("verification message", "The file contains " + trailingDataSize + " bytes after the last sector", checkResult.getMessage());
+        }
+    }
+
+    @Test
     public void testVerifyCorruptedSignedContent() throws Exception {
         File srcFile = new File("target/test-classes/wineyes.exe");
         File destFile = new File("target/test-classes/wineyes-verified-with-corrupted-signed-content.exe");

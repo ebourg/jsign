@@ -35,6 +35,7 @@ import org.bouncycastle.util.Selector;
 import net.jsign.DigestAlgorithm;
 import net.jsign.Signable;
 import net.jsign.cat.CatalogFile;
+import net.jsign.msi.MSIFile;
 
 import static net.jsign.verify.CheckResult.Status.*;
 
@@ -120,6 +121,9 @@ public class SignatureVerifier {
             List<VerificationRule> rules = new ArrayList<>();
             if (!(signable instanceof CatalogFile)) {
                 rules.add(new FileIntegrityRule());
+            }
+            if (signable instanceof MSIFile) {
+                rules.add(new MSIStructureRule());
             }
             rules.add(new TimestampRule());
             rules.add(new CertificateChainTrustRule().withTrustedCertificates(trustedCertificates));
