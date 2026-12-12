@@ -1224,6 +1224,16 @@ invalidating the signature:</p>
  &lt;jsign command="tag" value="userid:1234-ABCD-5678-EFGH" file="application.exe"/>
 </pre>
 
+<br>
+
+<p>With Java 16 or later, the <code>ETOKEN</code>, <code>NITROKEY</code>, <code>OPENSC</code> and <code>YUBIKEY</code>
+storetypes require access to an internal package of the JDK. Ant must be started with the following option,
+for example in the <code>ANT_OPTS</code> environment variable:</p>
+
+<pre>
+  --add-exports=jdk.crypto.cryptoki/sun.security.pkcs11.wrapper=ALL-UNNAMED
+</pre>
+
 
 <h3 id="maven">Maven plugin</h3>
 
@@ -1315,6 +1325,14 @@ in the <a href="https://maven.apache.org/settings.html">Maven settings file</a>.
               &lt;/configuration>
 </pre>
 
+<p>With Java 16 or later, the <code>ETOKEN</code>, <code>NITROKEY</code>, <code>OPENSC</code> and <code>YUBIKEY</code>
+storetypes require access to an internal package of the JDK. Maven must be started with the following option,
+for example in the <code>.mvn/jvm.config</code> file of the project or in the <code>MAVEN_OPTS</code> environment variable:</p>
+
+<pre>
+  --add-exports=jdk.crypto.cryptoki/sun.security.pkcs11.wrapper=ALL-UNNAMED
+</pre>
+
 <h3 id="gradle">Gradle plugin</h3>
 
 <p>Here is an example showing how to use Jsign with Gradle. The parameters
@@ -1393,6 +1411,14 @@ are the same as those described above for the command line tool (the long option
 </pre>
 
 </div>
+
+<p>With Java 16 or later, the <code>ETOKEN</code>, <code>NITROKEY</code>, <code>OPENSC</code> and <code>YUBIKEY</code>
+storetypes require access to an internal package of the JDK. The following option must be added to the JVM
+arguments of the Gradle daemon in the <code>gradle.properties</code> file of the project:</p>
+
+<pre>
+  org.gradle.jvmargs=--add-exports=jdk.crypto.cryptoki/sun.security.pkcs11.wrapper=ALL-UNNAMED
+</pre>
 
 
 <h3 id="github-actions">GitHub Actions</h3>
