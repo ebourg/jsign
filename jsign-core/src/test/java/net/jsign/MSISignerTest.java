@@ -24,12 +24,15 @@ import java.security.KeyStore;
 import org.apache.commons.compress.utils.SeekableInMemoryByteChannel;
 import org.apache.commons.io.FileUtils;
 import org.apache.poi.hpsf.ClassID;
+import org.apache.poi.poifs.filesystem.DirectoryEntry;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
+import org.bouncycastle.util.encoders.Hex;
 import org.junit.Test;
 
 import net.jsign.msi.MSIFile;
 
 import static net.jsign.DigestAlgorithm.*;
+import static org.junit.Assert.*;
 
 public class MSISignerTest {
 
@@ -253,6 +256,28 @@ public class MSISignerTest {
             signer.sign(file);
 
             SignatureAssert.assertSigned(file, SHA512, SHA512);
+        }
+    }
+
+    @Test
+    public void testDigestWithSubStorage() throws Exception {
+        File sourceFile = new File("target/test-classes/minimal.msi");
+        File targetFile = new File("target/test-classes/minimal-with-substorage.msi");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        // Generate a MSI file with a sub storage, like the language transforms embedded by MsiTran (#149)
+        try (POIFSFileSystem fs = new POIFSFileSystem(targetFile, false)) {
+            DirectoryEntry storage = fs.getRoot().createDirectory("1036");
+            storage.setStorageClsid(new ClassID("{000C1082-0000-0000-C000-000000000046}"));
+            storage.createDocument("Data", new ByteArrayInputStream("Lorem ipsum dolor sit amet".getBytes()));
+
+            fs.writeFilesystem();
+        }
+
+        try (MSIFile file = new MSIFile(targetFile)) {
+            String expected = "7A25BABC5217672A64D1CD5F7F31E91271CE7395FCC1F9D5DB1AD71E495823FC"; // digest computed by signtool
+            assertEquals("digest", expected, Hex.toHexString(file.computeDigest(SHA256)).toUpperCase());
         }
     }
 }
