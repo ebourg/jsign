@@ -19,14 +19,13 @@ package net.jsign.msi;
 import java.io.File;
 import java.io.IOException;
 
-import org.apache.poi.poifs.filesystem.POIFSFileSystem;
-
 /**
  * POI file system modifying the file in place without mapping it in memory.
+ * The free blocks at the end of the file are removed when the file is written.
  *
  * @since 8.0
  */
-class UnmappedPOIFSFileSystem extends POIFSFileSystem {
+class UnmappedPOIFSFileSystem extends TrimmablePOIFSFileSystem {
 
     private final UnmappedFileDataSource dataSource;
 
@@ -43,5 +42,6 @@ class UnmappedPOIFSFileSystem extends POIFSFileSystem {
         super.writeFilesystem();
 
         dataSource.flush();
+        dataSource.getChannel().truncate(getTrimmedSize());
     }
 }

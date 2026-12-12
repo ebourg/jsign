@@ -195,6 +195,67 @@ public class MSISignerTest {
     }
 
     @Test
+    public void testReplaceLargerSignature() throws Exception {
+        File sourceFile = new File("target/test-classes/minimal.msi");
+        File signedOnceFile = new File("target/test-classes/minimal-signed-once.msi");
+        File targetFile = new File("target/test-classes/minimal-signed-twice-and-replaced.msi");
+
+        FileUtils.copyFile(sourceFile, signedOnceFile);
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        AuthenticodeSigner signer = new AuthenticodeSigner(getKeyStore(), ALIAS, PRIVATE_KEY_PASSWORD)
+                .withTimestamping(false);
+
+        try (MSIFile file = new MSIFile(signedOnceFile)) {
+            signer.sign(file);
+        }
+
+        try (MSIFile file = new MSIFile(targetFile)) {
+            // two signatures don't fit in the mini stream and use regular sectors at the end of the file
+            signer.sign(file);
+            signer.sign(file);
+
+            // the shorter signature moves to the mini stream and frees the sectors at the end of the file
+            signer.withSignaturesReplaced(true);
+            signer.sign(file);
+
+            SignatureAssert.assertSigned(file, SHA256);
+        }
+
+        // Windows rejects the signature if there are free sectors at the end of the file (#169)
+        assertEquals("file size", signedOnceFile.length(), targetFile.length());
+    }
+
+    @Test
+    public void testReplaceLargerSignatureInMemory() throws Exception {
+        byte[] data = FileUtils.readFileToByteArray(new File("target/test-classes/minimal.msi"));
+
+        AuthenticodeSigner signer = new AuthenticodeSigner(getKeyStore(), ALIAS, PRIVATE_KEY_PASSWORD)
+                .withTimestamping(false);
+
+        long signedOnceSize;
+        SeekableInMemoryByteChannel signedOnceChannel = new SeekableInMemoryByteChannel(data.clone());
+        try (MSIFile file = new MSIFile(signedOnceChannel)) {
+            signer.sign(file);
+            signedOnceSize = signedOnceChannel.size();
+        }
+
+        SeekableInMemoryByteChannel channel = new SeekableInMemoryByteChannel(data.clone());
+        try (MSIFile file = new MSIFile(channel)) {
+            signer.sign(file);
+            signer.sign(file);
+
+            signer.withSignaturesReplaced(true);
+            signer.sign(file);
+
+            SignatureAssert.assertSigned(file, SHA256);
+
+            // Windows rejects the signature if there are free sectors at the end of the file (#169)
+            assertEquals("file size", signedOnceSize, channel.size());
+        }
+    }
+
+    @Test
     public void testSignInMemory() throws Exception {
         File sourceFile = new File("target/test-classes/minimal.msi");
         

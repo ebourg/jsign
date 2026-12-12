@@ -70,6 +70,7 @@ See https://ebourg.github.io/jsign for more information.
 * The bash completion script now supports the `--tsmode` and `--alg` parameters
 * Azure Artifact Signing now uses the API version 2024-06-15 (contributed by Michael Šabrňák)
 * The signatures modified by the `tag` command are no longer ignored by Windows
+* MSI files with free sectors at the end are trimmed when signed
 * The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
 * The JCA provider no longer requires the algorithm to be appended to the alias when signing with Google Cloud KMS
 * API changes:
