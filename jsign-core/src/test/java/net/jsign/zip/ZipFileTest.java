@@ -20,6 +20,7 @@ import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
@@ -105,16 +106,90 @@ public class ZipFileTest {
 
     @Test
     public void testReadArchiveWithMoreThan32767Entries() throws Exception {
-        File archive = new File("target/test-classes/32768-entries.zip");
-        try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(archive.toPath())))) {
-            for (int i = 0; i < 32768; i++) {
-                out.putNextEntry(new ZipEntry("entry" + i));
-            }
-        }
+        File archive = createArchive(32768);
 
         try (ZipFile file = new ZipFile(archive)) {
             assertEquals("number of entries", 32768, file.centralDirectory.entries.size());
         }
+    }
+
+    @Test
+    public void testReadArchiveWithMoreThan65535Entries() throws Exception {
+        File archive = createArchive(70000);
+
+        try (ZipFile file = new ZipFile(archive)) {
+            assertEquals("number of entries", 70000, file.centralDirectory.entries.size());
+        }
+    }
+
+    @Test
+    public void testReadArchiveWith65535EntriesWithoutZip64() throws Exception {
+        File archive = createArchive(65535);
+
+        // remove the ZIP64 End of Central Directory Record and Locator written before the End of Central Directory Record
+        byte[] data = Files.readAllBytes(archive.toPath());
+        int zip64RecordsSize = 56 + Zip64EndOfCentralDirectoryLocator.SIZE;
+        int endOfCentralDirectoryRecordSize = 22;
+        ByteBuffer buffer = ByteBuffer.allocate(data.length - zip64RecordsSize);
+        buffer.put(data, 0, data.length - endOfCentralDirectoryRecordSize - zip64RecordsSize);
+        buffer.put(data, data.length - endOfCentralDirectoryRecordSize, endOfCentralDirectoryRecordSize);
+        Files.write(archive.toPath(), buffer.array());
+
+        try (ZipFile file = new ZipFile(archive)) {
+            assertEquals("number of entries", 65535, file.centralDirectory.entries.size());
+        }
+    }
+
+    @Test
+    public void testAddEntryToArchiveWith65534Entries() throws Exception {
+        File archive = createArchive(65534);
+
+        try (ZipFile file = new ZipFile(archive)) {
+            file.addEntry("hello.txt", "Hello World!".getBytes(UTF_8), true);
+        }
+
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(archive)) {
+            assertEquals("number of entries", 65535, zip.size());
+            assertNotNull(zip.getEntry("hello.txt"));
+        }
+
+        try (ZipFile file = new ZipFile(archive)) {
+            assertEquals("number of entries", 65535, file.centralDirectory.entries.size());
+            assertEquals("Hello World!", IOUtils.toString(file.getInputStream("hello.txt"), UTF_8));
+        }
+    }
+
+    @Test
+    public void testAddEntryToArchiveWithMoreThan65535Entries() throws Exception {
+        File archive = createArchive(70000);
+
+        try (ZipFile file = new ZipFile(archive)) {
+            file.addEntry("hello.txt", "Hello World!".getBytes(UTF_8), true);
+        }
+
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(archive)) {
+            assertEquals("number of entries", 70001, zip.size());
+            assertNotNull(zip.getEntry("hello.txt"));
+        }
+
+        try (ZipFile file = new ZipFile(archive)) {
+            assertEquals("number of entries", 70001, file.centralDirectory.entries.size());
+            assertEquals("Hello World!", IOUtils.toString(file.getInputStream("hello.txt"), UTF_8));
+        }
+    }
+
+    /**
+     * Creates an archive with the specified number of empty entries.
+     */
+    private File createArchive(int count) throws IOException {
+        File archive = File.createTempFile(count + "-entries", ".zip", new File("target/test-classes"));
+        try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(archive.toPath())))) {
+            for (int i = 0; i < count; i++) {
+                out.putNextEntry(new ZipEntry("entry" + i));
+            }
+        }
+
+        return archive;
     }
 
     @Test
