@@ -21,6 +21,9 @@ import java.io.IOException;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.Test;
 
@@ -63,6 +66,26 @@ public class EndOfCentralDirectoryRecordTest {
             assertEquals("central directory size", -1, record.centralDirectorySize);
             assertEquals("central directory offset", -1, record.centralDirectoryOffset);
             assertArrayEquals("comment", new byte[0], record.comment);
+        }
+    }
+
+    @Test
+    public void testLoadWithLongComment() throws Exception {
+        char[] comment = new char[40000];
+        Arrays.fill(comment, 'x');
+
+        File file = new File("target/test-classes/long-comment.zip");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(file.toPath()))) {
+            out.putNextEntry(new ZipEntry("entry"));
+            out.setComment(new String(comment));
+        }
+
+        try (SeekableByteChannel channel = Files.newByteChannel(file.toPath(), StandardOpenOption.READ)) {
+            EndOfCentralDirectoryRecord record = new EndOfCentralDirectoryRecord();
+            record.load(channel);
+
+            assertEquals("number of entries", 1, record.numberOfEntries);
+            assertEquals("comment length", 40000, record.comment.length);
         }
     }
 

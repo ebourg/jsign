@@ -78,7 +78,7 @@ class EndOfCentralDirectoryRecord extends ZipRecord {
         numberOfEntries = buffer.getShort() & 0xFFFF;
         centralDirectorySize = buffer.getInt();
         centralDirectoryOffset = buffer.getInt();
-        int commentLength = buffer.getShort();
+        int commentLength = buffer.getShort() & 0xFFFF;
         if (commentLength > 0) {
             comment = new byte[commentLength];
             channel.read(ByteBuffer.wrap(comment));
