@@ -51,7 +51,7 @@ class EndOfCentralDirectoryRecord extends ZipRecord {
     public int numberOfEntriesOnThisDisk;
     public int numberOfEntries;
     public int centralDirectorySize;
-    public int centralDirectoryOffset;
+    public long centralDirectoryOffset;
     public byte[] comment = new byte[0];
 
     public void load(SeekableByteChannel channel) throws IOException {
@@ -77,7 +77,7 @@ class EndOfCentralDirectoryRecord extends ZipRecord {
         numberOfEntriesOnThisDisk = buffer.getShort() & 0xFFFF;
         numberOfEntries = buffer.getShort() & 0xFFFF;
         centralDirectorySize = buffer.getInt();
-        centralDirectoryOffset = buffer.getInt();
+        centralDirectoryOffset = buffer.getInt() & 0xFFFFFFFFL;
         int commentLength = buffer.getShort() & 0xFFFF;
         if (commentLength > 0) {
             comment = new byte[commentLength];
@@ -93,7 +93,7 @@ class EndOfCentralDirectoryRecord extends ZipRecord {
         buffer.putShort((short) numberOfEntriesOnThisDisk);
         buffer.putShort((short) numberOfEntries);
         buffer.putInt(centralDirectorySize);
-        buffer.putInt(centralDirectoryOffset);
+        buffer.putInt((int) centralDirectoryOffset);
         buffer.putShort((short) comment.length);
         buffer.put(comment);
         buffer.flip();

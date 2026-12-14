@@ -90,6 +90,7 @@ See https://ebourg.github.io/jsign for more information.
 * Fixed the digest of the EFI files with gaps between the sections
 * Fixed the digest of the MSI files with a stream sorted before MsiDigitalSignatureEx
 * Fixed the parsing of ZIP files with more than 32767 entries
+* Fixed the parsing of NuGet packages between 2GB and 4GB
 * Zip bombs in APPX/MSIX and NuGet files no longer cause an OutOfMemoryError
 * Password files with a byte order mark are now supported (UTF-8 and UTF-16)
 * The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
