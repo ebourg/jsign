@@ -72,6 +72,7 @@ See https://ebourg.github.io/jsign for more information.
 * The signatures modified by the `tag` command are no longer ignored by Windows
 * MSI files with free sectors at the end are trimmed when signed
 * Fixed the digest of the EFI files with gaps between the sections
+* Zip bombs in APPX/MSIX and NuGet files no longer cause an OutOfMemoryError
 * The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
 * The JCA provider no longer requires the algorithm to be appended to the alias when signing with Google Cloud KMS
 * API changes:

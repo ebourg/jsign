@@ -79,8 +79,9 @@ public class ZipFile implements Closeable {
         if (header == null) {
             throw new IOException("Entry not found: " + name);
         }
-        if (limit != -1 && header.getUncompressedSize() > limit) {
-            throw new IOException("The entry " + name + " is too large to be read (" + header.getUncompressedSize() + " bytes)");
+        long uncompressedSize = header.getUncompressedSize();
+        if (uncompressedSize < 0 || (limit != -1 && uncompressedSize > limit)) {
+            throw new IOException("The entry " + name + " is too large to be read (" + Long.toUnsignedString(uncompressedSize) + " bytes)");
         }
         channel.position(header.getLocalHeaderOffset());
 
@@ -93,7 +94,11 @@ public class ZipFile implements Closeable {
                 return in;
             case 8 /* DEFLATED */:
                 Inflater inflater = new Inflater(true);
-                return new InflaterInputStream(in, inflater);
+                return BoundedInputStream.builder()
+                        .setInputStream(new InflaterInputStream(in, inflater))
+                        .setMaxCount(uncompressedSize + 1)
+                        .setOnMaxCount((max, count) -> { throw new IOException("The entry " + name + " is larger than its declared size (" + uncompressedSize + " bytes)"); })
+                        .get();
             default:
                 throw new IOException("Unsupported compression method " + header.compressionMethod + " for entry " + name);
         }
