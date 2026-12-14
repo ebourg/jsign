@@ -19,6 +19,7 @@ package net.jsign.zip;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
+import java.nio.channels.SeekableByteChannel;
 
 import static java.nio.ByteOrder.*;
 
@@ -42,6 +43,24 @@ class Zip64EndOfCentralDirectoryLocator extends ZipRecord {
     public int numberOfTheDiskWithTheStartOfTheZip64EndOfCentralDirectory;
     public long zip64EndOfCentralDirectoryRecordOffset;
     public int numberOfDisks = 1;
+
+    /**
+     * Locates the ZIP64 End of Central Directory Locator before the End of Central Directory Record
+     * and positions the channel at its beginning.
+     *
+     * @param channel the channel positioned at the beginning of the End of Central Directory Record
+     * @return <code>true</code> if the locator was found
+     */
+    public boolean locate(SeekableByteChannel channel) throws IOException {
+        long position = channel.position() - SIZE;
+
+        ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES).order(LITTLE_ENDIAN);
+        channel.position(position);
+        channel.read(buffer);
+        channel.position(position);
+
+        return buffer.getInt(0) == SIGNATURE;
+    }
 
     @Override
     public void read(ReadableByteChannel channel) throws IOException {
