@@ -212,4 +212,29 @@ public class ZipFileTest {
         Exception e = assertThrows(IOException.class, () -> new ZipFile(modified));
         assertEquals("message", "Multi-volume archives are not supported", e.getMessage());
     }
+
+    @Test
+    public void testMultiVolumeArchiveWithHighDiskNumber() throws Exception {
+        File original = new File("target/test-classes/minimal.msix");
+        File modified = new File("target/test-classes/minimal-multi-volume-high-disk-number.msix.zip");
+
+        FileUtils.copyFile(original, modified);
+
+        // patch the file to make it a multi-volume archive with a disk number above 32767
+        try (SeekableByteChannel channel = Files.newByteChannel(modified.toPath(), StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+            long offset = channel.size() - 22;
+            channel.position(offset);
+            EndOfCentralDirectoryRecord record = new EndOfCentralDirectoryRecord();
+            record.read(channel);
+
+            record.numberOfThisDisk = 0x8000;
+            record.numberOfTheDiskWithTheStartOfTheCentralDirectory = 0x8000;
+
+            channel.position(offset);
+            record.write(channel);
+        }
+
+        Exception e = assertThrows(IOException.class, () -> new ZipFile(modified));
+        assertEquals("message", "Multi-volume archives are not supported", e.getMessage());
+    }
 }

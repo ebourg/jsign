@@ -101,7 +101,7 @@ public class CentralDirectoryFileHeader extends ZipRecord {
         int fileNameLength = buffer.getShort() & 0xFFFF;
         int extraFieldsLength = buffer.getShort() & 0xFFFF;
         int fileCommentLength = buffer.getShort() & 0xFFFF;
-        diskNumberStart = buffer.getShort();
+        diskNumberStart = buffer.getShort() & 0xFFFF;
         internalFileAttributes = buffer.getShort();
         externalFileAttributes = buffer.getInt();
         localHeaderOffset = buffer.getInt() & 0xFFFFFFFFL;
