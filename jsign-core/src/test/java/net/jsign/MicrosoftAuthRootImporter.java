@@ -31,6 +31,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TimeZone;
@@ -86,7 +87,7 @@ public class MicrosoftAuthRootImporter {
      * Fetches all the certificates trusted by Windows.
      */
     private static List<X509Certificate> getWindowsTrustedCertificates(CertificateTrustList certificateTrustList) throws IOException {
-        List<X509Certificate> certificates = new ArrayList<>();
+        List<X509Certificate> certificates = Collections.synchronizedList(new ArrayList<>());
 
         List<String> thumbprints = getWindowsCertificatesThumbprints(certificateTrustList);
         System.err.println("Found " + thumbprints.size() + " certificates");
