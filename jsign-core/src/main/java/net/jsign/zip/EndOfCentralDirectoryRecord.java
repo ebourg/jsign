@@ -72,8 +72,8 @@ class EndOfCentralDirectoryRecord extends ZipRecord {
         if (signature != SIGNATURE) {
             throw new IOException("Invalid End of Central Directory Record signature " + String.format("0x%04x", signature & 0xFFFFFFFFL));
         }
-        numberOfThisDisk = buffer.getShort();
-        numberOfTheDiskWithTheStartOfTheCentralDirectory = buffer.getShort();
+        numberOfThisDisk = buffer.getShort() & 0xFFFF;
+        numberOfTheDiskWithTheStartOfTheCentralDirectory = buffer.getShort() & 0xFFFF;
         numberOfEntriesOnThisDisk = buffer.getShort() & 0xFFFF;
         numberOfEntries = buffer.getShort() & 0xFFFF;
         centralDirectorySize = buffer.getInt();

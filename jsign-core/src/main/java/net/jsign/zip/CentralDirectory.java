@@ -47,10 +47,8 @@ public class CentralDirectory {
 
     public void read(SeekableByteChannel channel) throws IOException {
         endOfCentralDirectoryRecord.load(channel);
-        if (endOfCentralDirectoryRecord.numberOfThisDisk > 0) {
-            throw new IOException("Multi-volume archives are not supported");
-        }
 
+        long numberOfThisDisk = endOfCentralDirectoryRecord.numberOfThisDisk;
         long numberOfEntries;
 
         if (endOfCentralDirectoryRecord.centralDirectoryOffset == -1) {
@@ -64,9 +62,16 @@ public class CentralDirectory {
 
             centralDirectoryOffset = zip64EndOfCentralDirectoryRecord.centralDirectoryOffset;
             numberOfEntries = (int) zip64EndOfCentralDirectoryRecord.numberOfEntries;
+            if (numberOfThisDisk == 0xFFFF) {
+                numberOfThisDisk = zip64EndOfCentralDirectoryRecord.numberOfThisDisk & 0xFFFFFFFFL;
+            }
         } else {
             centralDirectoryOffset = endOfCentralDirectoryRecord.centralDirectoryOffset;
             numberOfEntries = endOfCentralDirectoryRecord.numberOfEntries;
+        }
+
+        if (numberOfThisDisk > 0) {
+            throw new IOException("Multi-volume archives are not supported");
         }
 
         // check if the offset is valid
