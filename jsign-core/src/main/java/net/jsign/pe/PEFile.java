@@ -23,6 +23,7 @@ import java.nio.ByteOrder;
 import java.nio.channels.SeekableByteChannel;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import org.bouncycastle.asn1.ASN1Object;
@@ -188,6 +189,16 @@ public class PEFile implements Signable {
     }
 
     /**
+     * The combined size of the MS-DOS stub, the PE header and the section headers,
+     * rounded up to a multiple of the file alignment.
+     *
+     * @return the size of the headers
+     */
+    long getSizeOfHeaders() throws IOException {
+        return readDWord(peHeaderOffset, 84);
+    }
+
+    /**
      * The image file checksum.
      * 
      * @return the checksum of the image
@@ -269,6 +280,25 @@ public class PEFile implements Signable {
         } else {
             return new DataDirectory(this, type.ordinal());
         }
+    }
+
+    /**
+     * Returns the headers of the sections, in the order of the section table.
+     *
+     * @return the headers of the sections
+     */
+    List<Section> getSections() throws IOException {
+        int numberOfSections = readWord(peHeaderOffset, 6);
+        int sizeOfOptionalHeader = readWord(peHeaderOffset, 20);
+        long sectionTableOffset = peHeaderOffset + 24 + sizeOfOptionalHeader;
+
+        List<Section> sections = new ArrayList<>();
+        for (int i = 0; i < numberOfSections; i++) {
+            long offset = sectionTableOffset + 40L * i;
+            sections.add(new Section(readDWord(offset, 20), readDWord(offset, 16)));
+        }
+
+        return sections;
     }
 
     /**
@@ -387,7 +417,7 @@ public class PEFile implements Signable {
     /**
      * Compute the digest of the file. The checksum field, the certificate
      * directory table entry and the certificate table are excluded from
-     * the digest.
+     * the digest. For EFI files the gaps between the sections are also excluded.
      * 
      * @param digestAlgorithm the digest algorithm to use
      * @return the digest of the file
@@ -414,15 +444,48 @@ public class PEFile implements Signable {
         // skip the certificate entry
         position = certificateTableOffset + 8;
         
-        // digest from the end of the certificate table entry to the beginning of the certificate table
-        if (certificateTable != null && certificateTable.exists()) {
-            certificateTable.check();
-            updateDigest(channel, digest, position, certificateTable.getVirtualAddress());
-            position = certificateTable.getVirtualAddress() + certificateTable.getSize();
+        if (isEFI()) {
+            // digest from the end of the certificate table entry to the end of the headers
+            long sizeOfHeaders = getSizeOfHeaders();
+            if (sizeOfHeaders > channel.size()) {
+                throw new IOException("Invalid PE file: the size of the headers exceeds the size of the file");
+            }
+            updateDigest(channel, digest, position, sizeOfHeaders);
+
+            // digest the sections sorted by position in the file, skipping the gaps between them
+            List<Section> sections = getSections();
+            sections.removeIf(section -> section.getSizeOfRawData() == 0);
+            sections.sort(Comparator.comparingLong(Section::getPointerToRawData));
+
+            long sumOfBytesHashed = sizeOfHeaders;
+            for (Section section : sections) {
+                long sectionEnd = section.getPointerToRawData() + section.getSizeOfRawData();
+                if (sectionEnd > channel.size()) {
+                    throw new IOException("Invalid PE file: the data of a section exceeds the size of the file");
+                }
+                updateDigest(channel, digest, section.getPointerToRawData(), sectionEnd);
+                sumOfBytesHashed += section.getSizeOfRawData();
+            }
+
+            // digest the data following the sections up to the certificate table at the end of the file
+            long certificateTableSize = 0;
+            if (certificateTable != null && certificateTable.exists()) {
+                certificateTable.check();
+                certificateTableSize = certificateTable.getSize();
+            }
+            updateDigest(channel, digest, sumOfBytesHashed, channel.size() - certificateTableSize);
+
+        } else {
+            // digest from the end of the certificate table entry to the beginning of the certificate table
+            if (certificateTable != null && certificateTable.exists()) {
+                certificateTable.check();
+                updateDigest(channel, digest, position, certificateTable.getVirtualAddress());
+                position = certificateTable.getVirtualAddress() + certificateTable.getSize();
+            }
+            
+            // digest from the end of the certificate table to the end of the file
+            updateDigest(channel, digest, position, channel.size());
         }
-        
-        // digest from the end of the certificate table to the end of the file
-        updateDigest(channel, digest, position, channel.size());
         
         if (certificateTable == null || !certificateTable.exists()) {
             // if the file has never been signed before, update the digest as if the file was padded on a 8 byte boundary
