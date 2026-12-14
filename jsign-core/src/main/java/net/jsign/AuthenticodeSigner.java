@@ -74,7 +74,7 @@ import net.jsign.timestamp.TimestampingMode;
 
 /**
  * Sign a file with Authenticode. Timestamping is enabled by default and relies
- * on the Sectigo server (http://timestamp.sectigo.com).
+ * on the DigiCert server (http://timestamp.digicert.com).
  *
  * <p>Example:</p>
  * <pre>
@@ -84,7 +84,7 @@ import net.jsign.timestamp.TimestampingMode;
  * signer.withProgramName("My Application")
  *       .withProgramURL("http://www.example.com")
  *       .withTimestamping(true)
- *       .withTimestampingAuthority("http://timestamp.sectigo.com");
+ *       .withTimestampingAuthority("http://timestamp.digicert.com");
  *
  * try (Signable file = Signable.of(new File("application.exe"))) {
  *     signer.sign(file);

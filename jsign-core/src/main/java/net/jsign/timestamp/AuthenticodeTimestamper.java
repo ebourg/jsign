@@ -41,7 +41,7 @@ import net.jsign.asn1.authenticode.AuthenticodeTimeStampRequest;
 public class AuthenticodeTimestamper extends Timestamper {
 
     public AuthenticodeTimestamper() {
-        setURL("http://timestamp.sectigo.com");
+        setURL("http://timestamp.digicert.com");
     }
 
     protected CMSSignedData timestamp(DigestAlgorithm algo, byte[] encryptedDigest) throws IOException, TimestampingException {

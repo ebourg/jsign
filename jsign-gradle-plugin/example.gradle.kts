@@ -19,6 +19,6 @@ task("sign") {
               "keystore"  to "keystore.p12",
               "alias"     to "test",
               "storepass" to "secret",
-              "tsaurl"    to "http://timestamp.sectigo.com")
+              "tsaurl"    to "http://timestamp.digicert.com")
     }
 }

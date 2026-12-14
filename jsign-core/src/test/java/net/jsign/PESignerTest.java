@@ -475,12 +475,12 @@ public class PESignerTest {
 
     @Test
     public void testAuthenticodeTimestampingFailover() throws Exception {
-        testTimestampingFailover(TimestampingMode.AUTHENTICODE, "http://timestamp.sectigo.com");
+        testTimestampingFailover(TimestampingMode.AUTHENTICODE, "http://timestamp.digicert.com");
     }
 
     @Test
     public void testRFC3161TimestampingFailover() throws Exception {
-        testTimestampingFailover(TimestampingMode.RFC3161, "http://timestamp.sectigo.com");
+        testTimestampingFailover(TimestampingMode.RFC3161, "http://timestamp.digicert.com");
     }
 
     public void testTimestampingFailover(TimestampingMode mode, String validURL) throws Exception {

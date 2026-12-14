@@ -149,7 +149,7 @@
              keystore="${keystore}"
              alias="${alias}"
              keypass="${keypass}"
-             tsaurl="http://timestamp.sectigo.com"
+             tsaurl="http://timestamp.digicert.com"
              tsmode="authenticode"
              tsretries="5"
              tsretrywait="15"/>
@@ -161,7 +161,7 @@
              keystore="${keystore}"
              alias="${alias}"
              keypass="${keypass}"
-             tsaurl="http://timestamp.sectigo.com"
+             tsaurl="http://timestamp.digicert.com"
              tsmode="rfc3161"
              tsretries="5"
              tsretrywait="15"/>

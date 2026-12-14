@@ -574,7 +574,7 @@ anchors can be supplied with the <code>certfile</code> parameter.</p>
 
 <pre>
  jsign --keystore keystore.jks --storepass password --alias test \
-       --tsaurl http://timestamp.sectigo.com application.exe
+       --tsaurl http://timestamp.digicert.com application.exe
 </pre>
 
 <h4 id="example-spc-pkv">Signing with a SPC certificate and a PVK key</h4>
@@ -1199,7 +1199,7 @@ same as those described above for the command line tool (the long options only).
         keystore="keystore.jks"
         storepass="password"
         alias="test"
-        tsaurl="http://timestamp.sectigo.com"/>
+        tsaurl="http://timestamp.digicert.com"/>
 </pre>
 
 <br>
@@ -1342,7 +1342,7 @@ are the same as those described above for the command line tool (the long option
                   keystore  : 'keystore.p12',
                   alias     : 'test',
                   storepass : 'secret',
-                  tsaurl    : 'http://timestamp.sectigo.com')
+                  tsaurl    : 'http://timestamp.digicert.com')
 
         }
     }
@@ -1364,7 +1364,7 @@ are the same as those described above for the command line tool (the long option
                   "keystore"  to "keystore.p12",
                   "alias"     to "test",
                   "storepass" to "secret",
-                  "tsaurl"    to "http://timestamp.sectigo.com")
+                  "tsaurl"    to "http://timestamp.digicert.com")
         }
     }
 </pre>
@@ -1444,7 +1444,7 @@ are the same as those described above for the command line tool (the long option
  signer.withProgramName("My Application")
        .withProgramURL("http://www.example.com")
        .withTimestamping(true)
-       .withTimestampingAuthority("http://timestamp.sectigo.com");
+       .withTimestampingAuthority("http://timestamp.digicert.com");
 
  try (Signable file = Signable.of(new File("application.exe"))) {
      signer.sign(file);
@@ -1459,7 +1459,7 @@ are the same as those described above for the command line tool (the long option
            .storepass("password")
            .alias("test")
            .name("My Application")
-           .tsaurl("http://timestamp.sectigo.com")
+           .tsaurl("http://timestamp.digicert.com")
            .execute(file);
 
   JsignTool.tag().value("userid:1234-ABCD-5678-EFGH").execute(file);

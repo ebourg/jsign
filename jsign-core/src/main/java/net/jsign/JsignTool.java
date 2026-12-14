@@ -90,7 +90,7 @@ import net.jsign.verify.VerificationResult;
  *           .storepass("password")
  *           .alias("test")
  *           .name("My Application")
- *           .tsaurl("http://timestamp.sectigo.com")
+ *           .tsaurl("http://timestamp.digicert.com")
  *           .execute(file);
  *
  *   JsignTool.tag().value("userid:1234-ABCD-5678-EFGH").execute(file);

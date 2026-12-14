@@ -1061,7 +1061,7 @@ public class SignerHelperTest {
         SignerHelper signer = new SignerHelper("parameter")
                 .keystore("target/test-classes/keystores/keystore.jks")
                 .keypass("password")
-                .tsaurl("http://timestamp.sectigo.com")
+                .tsaurl("http://timestamp.digicert.com")
                 .tsmode(TimestampingMode.RFC3161.name());
 
         signer.execute(targetFile);
@@ -1071,7 +1071,7 @@ public class SignerHelperTest {
 
         signer = new SignerHelper("parameter");
         signer.command("timestamp");
-        signer.tsaurl("http://timestamp.sectigo.com");
+        signer.tsaurl("http://timestamp.digicert.com");
         signer.tsmode(TimestampingMode.AUTHENTICODE.name());
         signer.replace(true);
         signer.execute(targetFile);

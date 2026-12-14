@@ -49,7 +49,7 @@ public class RFC3161Timestamper extends Timestamper {
     private boolean standardAttribute = false;
 
     public RFC3161Timestamper() {
-        setURL("http://timestamp.sectigo.com");
+        setURL("http://timestamp.digicert.com");
     }
 
     @Override

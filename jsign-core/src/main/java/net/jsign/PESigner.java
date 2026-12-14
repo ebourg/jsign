@@ -31,7 +31,7 @@ import net.jsign.timestamp.TimestampingMode;
 
 /**
  * Sign a portable executable file. Timestamping is enabled by default
- * and relies on the Sectigo server (http://timestamp.sectigo.com).
+ * and relies on the DigiCert server (http://timestamp.digicert.com).
  * 
  * @see <a href="https://download.microsoft.com/download/9/c/5/9c5b2167-8017-4bae-9fde-d599bac8184a/Authenticode_PE.docx">Windows Authenticode Portable Executable Signature Format</a>
  * @see <a href="https://docs.microsoft.com/en-us/windows/win32/seccrypto/time-stamping-authenticode-signatures">Time Stamping Authenticode Signatures</a>
