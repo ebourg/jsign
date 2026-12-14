@@ -74,8 +74,8 @@ class EndOfCentralDirectoryRecord extends ZipRecord {
         }
         numberOfThisDisk = buffer.getShort();
         numberOfTheDiskWithTheStartOfTheCentralDirectory = buffer.getShort();
-        numberOfEntriesOnThisDisk = buffer.getShort();
-        numberOfEntries = buffer.getShort();
+        numberOfEntriesOnThisDisk = buffer.getShort() & 0xFFFF;
+        numberOfEntries = buffer.getShort() & 0xFFFF;
         centralDirectorySize = buffer.getInt();
         centralDirectoryOffset = buffer.getInt();
         int commentLength = buffer.getShort();
