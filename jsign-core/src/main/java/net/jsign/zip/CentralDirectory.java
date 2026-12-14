@@ -51,7 +51,7 @@ public class CentralDirectory {
         long numberOfThisDisk = endOfCentralDirectoryRecord.numberOfThisDisk;
         long numberOfEntries;
 
-        if (endOfCentralDirectoryRecord.centralDirectoryOffset == -1) {
+        if (endOfCentralDirectoryRecord.centralDirectoryOffset == 0xFFFFFFFFL) {
             // look for the ZIP64 End of Central Directory Locator
             channel.position(channel.position() - Zip64EndOfCentralDirectoryLocator.SIZE);
             zip64EndOfCentralDirectoryLocator.read(channel);
@@ -117,8 +117,8 @@ public class CentralDirectory {
         long centralDirectorySize = channel.position() - position;
 
         // write the End of Central Directory Record
-        if (endOfCentralDirectoryRecord.centralDirectoryOffset == -1 || offset > 0xFFFFFFFFL) {
-            endOfCentralDirectoryRecord.centralDirectoryOffset = -1;
+        if (endOfCentralDirectoryRecord.centralDirectoryOffset == 0xFFFFFFFFL || offset >= 0xFFFFFFFFL) {
+            endOfCentralDirectoryRecord.centralDirectoryOffset = 0xFFFFFFFFL;
             endOfCentralDirectoryRecord.centralDirectorySize = -1;
 
             zip64EndOfCentralDirectoryRecord.numberOfEntriesOnThisDisk = entries.size();
@@ -134,7 +134,7 @@ public class CentralDirectory {
             endOfCentralDirectoryRecord.numberOfEntriesOnThisDisk = entries.size();
             endOfCentralDirectoryRecord.numberOfEntries = entries.size();
             endOfCentralDirectoryRecord.centralDirectorySize = (int) centralDirectorySize;
-            endOfCentralDirectoryRecord.centralDirectoryOffset = (int) offset;
+            endOfCentralDirectoryRecord.centralDirectoryOffset = offset;
         }
 
         endOfCentralDirectoryRecord.numberOfThisDisk = 0;

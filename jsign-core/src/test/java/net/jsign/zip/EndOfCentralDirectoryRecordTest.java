@@ -16,8 +16,10 @@
 
 package net.jsign.zip;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.channels.Channels;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
@@ -64,7 +66,7 @@ public class EndOfCentralDirectoryRecordTest {
             assertEquals("number of entries", 0xFFFF, record.numberOfEntries);
             assertEquals("number of entries on this disk", 0xFFFF, record.numberOfEntriesOnThisDisk);
             assertEquals("central directory size", -1, record.centralDirectorySize);
-            assertEquals("central directory offset", -1, record.centralDirectoryOffset);
+            assertEquals("central directory offset", 0xFFFFFFFFL, record.centralDirectoryOffset);
             assertArrayEquals("comment", new byte[0], record.comment);
         }
     }
@@ -87,6 +89,21 @@ public class EndOfCentralDirectoryRecordTest {
             assertEquals("number of entries", 1, record.numberOfEntries);
             assertEquals("comment length", 40000, record.comment.length);
         }
+    }
+
+    @Test
+    public void testReadCentralDirectoryOffsetAbove2GB() throws Exception {
+        EndOfCentralDirectoryRecord record = new EndOfCentralDirectoryRecord();
+        record.numberOfEntries = 1;
+        record.numberOfEntriesOnThisDisk = 1;
+        record.centralDirectoryOffset = 0x90000000L;
+
+        byte[] data = record.toBuffer().array();
+
+        record = new EndOfCentralDirectoryRecord();
+        record.read(Channels.newChannel(new ByteArrayInputStream(data)));
+
+        assertEquals("central directory offset", 0x90000000L, record.centralDirectoryOffset);
     }
 
     @Test
