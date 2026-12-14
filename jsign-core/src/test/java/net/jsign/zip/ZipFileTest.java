@@ -16,6 +16,7 @@
 
 package net.jsign.zip;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -99,6 +100,20 @@ public class ZipFileTest {
 
             Exception e = assertThrows(IOException.class, () -> file.getInputStream("AppxManifest.xml", 128));
             assertEquals("message", "The entry AppxManifest.xml is too large to be read (18446744073709551615 bytes)", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testReadArchiveWithMoreThan32767Entries() throws Exception {
+        File archive = new File("target/test-classes/32768-entries.zip");
+        try (ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(archive.toPath())))) {
+            for (int i = 0; i < 32768; i++) {
+                out.putNextEntry(new ZipEntry("entry" + i));
+            }
+        }
+
+        try (ZipFile file = new ZipFile(archive)) {
+            assertEquals("number of entries", 32768, file.centralDirectory.entries.size());
         }
     }
 

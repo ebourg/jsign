@@ -58,8 +58,8 @@ public class EndOfCentralDirectoryRecordTest {
 
             assertEquals("number of this disks", -1, record.numberOfThisDisk);
             assertEquals("number of the disk with the start of the central directory", -1, record.numberOfTheDiskWithTheStartOfTheCentralDirectory);
-            assertEquals("number of entries", -1, record.numberOfEntries);
-            assertEquals("number of entries on this disk", -1, record.numberOfEntriesOnThisDisk);
+            assertEquals("number of entries", 0xFFFF, record.numberOfEntries);
+            assertEquals("number of entries on this disk", 0xFFFF, record.numberOfEntriesOnThisDisk);
             assertEquals("central directory size", -1, record.centralDirectorySize);
             assertEquals("central directory offset", -1, record.centralDirectoryOffset);
             assertArrayEquals("comment", new byte[0], record.comment);
