@@ -21,6 +21,8 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
+import java.nio.file.StandardOpenOption;
 import java.security.KeyStore;
 import java.util.ArrayList;
 
@@ -247,6 +249,90 @@ public class PEFileTest {
         try (PEFile file = new PEFile(new File("target/test-classes/fbx64-signed-by-sbsign.efi"))) {
             assertEquals("Number of certificate table entries", 2, file.getCertificateTable().size());
             assertEquals("Number of signatures", 2, file.getSignatures().size());
+        }
+    }
+
+    @Test
+    public void testComputeDigestEFIWithGap() throws Exception {
+        File sourceFile = new File("target/test-classes/fbx64.efi");
+        File targetFile = new File("target/test-classes/fbx64-with-gap.efi");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+        shrinkFirstSection(targetFile);
+
+        try (PEFile file = new PEFile(sourceFile)) {
+            assertEquals("digest without gap", "699bc2bcaff84535042a3b3d6b3bd77da2fc9ee37c348e06afa7038c5aa802ca", Hex.toHexString(file.computeDigest(SHA256)));
+        }
+
+        try (PEFile file = new PEFile(targetFile)) {
+            assertEquals("digest with gap", "ab4b9e3a224875a27a9c1a2a12507a0a346140fc0a47f977039c17a867d3a18f", Hex.toHexString(file.computeDigest(SHA256)));
+        }
+    }
+
+    @Test
+    public void testComputeDigestEFIWithSignature() throws Exception {
+        File sourceFile = new File("target/test-classes/fbx64.efi");
+        File targetFile = new File("target/test-classes/fbx64-with-gap-signed.efi");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+        shrinkFirstSection(targetFile);
+
+        KeyStore keystore = new KeyStoreBuilder().keystore("target/test-classes/keystores/keystore.p12").storepass("password").build();
+        AuthenticodeSigner signer = new AuthenticodeSigner(keystore, "test", "password").withTimestamping(false);
+
+        try (PEFile file = new PEFile(targetFile)) {
+            signer.sign(file);
+        }
+
+        try (PEFile file = new PEFile(targetFile)) {
+            assertSigned(file, SHA256);
+            assertEquals("digest", "ab4b9e3a224875a27a9c1a2a12507a0a346140fc0a47f977039c17a867d3a18f", Hex.toHexString(file.computeDigest(SHA256)));
+        }
+    }
+
+    /**
+     * Reduces the size of the first section of a PE file by one byte, leaving a gap before the next section.
+     */
+    private void shrinkFirstSection(File file) throws IOException {
+        try (FileChannel channel = FileChannel.open(file.toPath(), StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+            ByteBuffer headers = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN);
+            channel.read(headers, 0);
+            int peHeaderOffset = headers.getInt(0x3C);
+            int sizeOfRawDataOffset = peHeaderOffset + 24 + (headers.getShort(peHeaderOffset + 20) & 0xFFFF) + 16;
+            headers.putInt(sizeOfRawDataOffset, headers.getInt(sizeOfRawDataOffset) - 1);
+            headers.flip();
+            channel.write(headers, 0);
+        }
+    }
+
+    @Test
+    public void testComputeDigestEFIInvalidSizeOfHeaders() throws Exception {
+        File targetFile = new File("target/test-classes/fbx64-invalid-size-of-headers.efi");
+        byte[] data = FileUtils.readFileToByteArray(new File("target/test-classes/fbx64.efi"));
+        ByteBuffer buffer = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
+        int peHeaderOffset = buffer.getInt(0x3C);
+        buffer.putInt(peHeaderOffset + 84, data.length + 1); // SizeOfHeaders
+        FileUtils.writeByteArrayToFile(targetFile, data);
+
+        try (PEFile file = new PEFile(targetFile)) {
+            Exception e = assertThrows(IOException.class, () -> file.computeDigest(SHA256));
+            assertEquals("message", "Invalid PE file: the size of the headers exceeds the size of the file", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testComputeDigestEFIInvalidSectionSize() throws Exception {
+        File targetFile = new File("target/test-classes/fbx64-invalid-section-size.efi");
+        byte[] data = FileUtils.readFileToByteArray(new File("target/test-classes/fbx64.efi"));
+        ByteBuffer buffer = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
+        int peHeaderOffset = buffer.getInt(0x3C);
+        int sectionTableOffset = peHeaderOffset + 24 + (buffer.getShort(peHeaderOffset + 20) & 0xFFFF);
+        buffer.putInt(sectionTableOffset + 16, data.length); // SizeOfRawData of the first section
+        FileUtils.writeByteArrayToFile(targetFile, data);
+
+        try (PEFile file = new PEFile(targetFile)) {
+            Exception e = assertThrows(IOException.class, () -> file.computeDigest(SHA256));
+            assertEquals("message", "Invalid PE file: the data of a section exceeds the size of the file", e.getMessage());
         }
     }
 }
