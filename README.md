@@ -89,6 +89,7 @@ See https://ebourg.github.io/jsign for more information.
 * MSI files with free sectors at the end are trimmed when signed
 * Fixed the digest of the EFI files with gaps between the sections
 * Zip bombs in APPX/MSIX and NuGet files no longer cause an OutOfMemoryError
+* Password files with a byte order mark are now supported (UTF-8 and UTF-16)
 * The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
 * The JCA provider no longer requires the algorithm to be appended to the alias when signing with Google Cloud KMS
 * The expiration and the audience of the Azure access tokens are now verified before signing

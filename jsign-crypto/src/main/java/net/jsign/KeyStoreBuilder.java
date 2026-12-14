@@ -18,14 +18,19 @@ package net.jsign;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.Provider;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import org.apache.commons.io.ByteOrderMark;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.io.input.BOMInputStream;
 
 import static net.jsign.KeyStoreType.*;
 
@@ -231,8 +236,9 @@ public class KeyStoreBuilder {
             if (value.startsWith("file:")) {
                 String filename = value.substring("file:".length());
                 Path path = createFile(filename).toPath();
-                try {
-                    value = String.join("\n", Files.readAllLines(path, StandardCharsets.UTF_8)).trim();
+                try (BOMInputStream in = BOMInputStream.builder().setPath(path).setByteOrderMarks(ByteOrderMark.UTF_8, ByteOrderMark.UTF_16BE, ByteOrderMark.UTF_16LE).get()) {
+                    Charset charset = in.hasBOM() ? Charset.forName(in.getBOMCharsetName()) : StandardCharsets.UTF_8;
+                    value = charset.newDecoder().decode(ByteBuffer.wrap(IOUtils.toByteArray(in))).toString().trim();
                 } catch (IOException e) {
                     throw new IllegalArgumentException("Failed to read the " + name + " " + parameterName + " from the file '" + filename + "'", e);
                 }

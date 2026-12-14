@@ -29,6 +29,7 @@ import net.jsign.jca.JWTTest;
 import net.jsign.jca.OpenPGPCardTest;
 import net.jsign.jca.PIVCardTest;
 
+import static java.nio.charset.StandardCharsets.*;
 import static net.jsign.KeyStoreType.*;
 import static org.junit.Assert.*;
 
@@ -85,6 +86,43 @@ public class KeyStoreBuilderTest {
         KeyStoreBuilder builder = new KeyStoreBuilder().storepass("file:target/test-classes/storepass.txt");
 
         assertEquals("password", builder.storepass());
+    }
+
+    @Test
+    public void testReadPasswordFromFileWithUTF8BOM() throws Exception {
+        Files.write(new File("target/test-classes/storepass-utf8-bom.txt").toPath(), "\uFEFFpassword\r\n".getBytes(UTF_8));
+
+        KeyStoreBuilder builder = new KeyStoreBuilder().storepass("file:target/test-classes/storepass-utf8-bom.txt");
+
+        assertEquals("password", builder.storepass());
+    }
+
+    @Test
+    public void testReadPasswordFromFileWithUTF16LEBOM() throws Exception {
+        Files.write(new File("target/test-classes/storepass-utf16le-bom.txt").toPath(), "\uFEFFpassword\r\n".getBytes(UTF_16LE));
+
+        KeyStoreBuilder builder = new KeyStoreBuilder().storepass("file:target/test-classes/storepass-utf16le-bom.txt");
+
+        assertEquals("password", builder.storepass());
+    }
+
+    @Test
+    public void testReadPasswordFromFileWithUTF16BEBOM() throws Exception {
+        Files.write(new File("target/test-classes/storepass-utf16be-bom.txt").toPath(), "\uFEFFpassword\r\n".getBytes(UTF_16BE));
+
+        KeyStoreBuilder builder = new KeyStoreBuilder().storepass("file:target/test-classes/storepass-utf16be-bom.txt");
+
+        assertEquals("password", builder.storepass());
+    }
+
+    @Test
+    public void testReadPasswordFromFileWithInvalidEncoding() throws Exception {
+        Files.write(new File("target/test-classes/storepass-latin1.txt").toPath(), "pàssword".getBytes(ISO_8859_1));
+
+        KeyStoreBuilder builder = new KeyStoreBuilder().storepass("file:target/test-classes/storepass-latin1.txt");
+
+        Exception e = assertThrows(IllegalArgumentException.class, builder::storepass);
+        assertEquals("message", "Failed to read the storepass parameter from the file 'target/test-classes/storepass-latin1.txt'", e.getMessage());
     }
 
     @Test
