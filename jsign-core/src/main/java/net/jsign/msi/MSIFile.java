@@ -36,8 +36,6 @@ import java.util.TreeMap;
 
 import org.apache.poi.poifs.filesystem.DocumentEntry;
 import org.apache.poi.poifs.filesystem.DocumentInputStream;
-import org.apache.poi.poifs.filesystem.DocumentNode;
-import org.apache.poi.poifs.filesystem.Entry;
 import org.apache.poi.poifs.filesystem.POIFSDocument;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.poifs.property.DirectoryProperty;
@@ -181,13 +179,6 @@ public class MSIFile implements Signable {
         MessageDigest digest = digestAlgorithm.getMessageDigest();
 
         try {
-            // hash the MsiDigitalSignatureEx entry if there is one
-            if (fsRead.getRoot().hasEntry(MSI_DIGITAL_SIGNATURE_EX_ENTRY_NAME)) {
-                Entry msiDigitalSignatureExEntry = fsRead.getRoot().getEntry(MSI_DIGITAL_SIGNATURE_EX_ENTRY_NAME);
-                POIFSDocument msiDigitalSignatureExDocument = new POIFSDocument((DocumentNode) msiDigitalSignatureExEntry);
-                updateDigest(digest, msiDigitalSignatureExDocument);
-            }
-
             updateDigest(digest, fsRead.getPropertyTable().getRoot());
 
             return digest.digest();
@@ -205,7 +196,7 @@ public class MSIFile implements Signable {
         for (Property property : sortedEntries.values()) {
             if (!property.isDirectory()) {
                 String name = new MSIStreamName(property.getName()).decode();
-                if (name.equals(DIGITAL_SIGNATURE_ENTRY_NAME) || name.equals(MSI_DIGITAL_SIGNATURE_EX_ENTRY_NAME)) {
+                if (name.equals(DIGITAL_SIGNATURE_ENTRY_NAME)) {
                     continue;
                 }
 
