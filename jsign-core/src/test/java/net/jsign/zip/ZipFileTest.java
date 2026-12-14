@@ -22,6 +22,8 @@ import java.io.InputStream;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -56,6 +58,47 @@ public class ZipFileTest {
         try (ZipFile file = new ZipFile(new File("target/test-classes/minimal.zip"))) {
             Exception e = assertThrows(IOException.class, () -> file.getInputStream("AppxManifest.xml", 128));
             assertEquals("message", "The entry AppxManifest.xml is too large to be read (1224 bytes)", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testGetInputStreamWithUnderstatedSize() throws Exception {
+        File archive = new File("target/test-classes/understated-size.zip");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(archive.toPath()))) {
+            out.putNextEntry(new ZipEntry("data.bin"));
+            out.write(new byte[1024 * 1024]);
+        }
+
+        try (ZipFile file = new ZipFile(archive)) {
+            file.centralDirectory.entries.get("data.bin").uncompressedSize = 128;
+
+            InputStream in = file.getInputStream("data.bin", 1024);
+            Exception e = assertThrows(IOException.class, () -> IOUtils.toByteArray(in));
+            assertEquals("message", "The entry data.bin is larger than its declared size (128 bytes)", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testGetInputStreamWithExactSize() throws Exception {
+        File archive = new File("target/test-classes/exact-size.zip");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(archive.toPath()))) {
+            out.putNextEntry(new ZipEntry("data.bin"));
+            out.write(new byte[1024]);
+        }
+
+        try (ZipFile file = new ZipFile(archive)) {
+            InputStream in = file.getInputStream("data.bin", 1024);
+            assertEquals("size", 1024, IOUtils.toByteArray(in).length);
+        }
+    }
+
+    @Test
+    public void testGetInputStreamWithNegativeSize() throws Exception {
+        try (ZipFile file = new ZipFile(new File("target/test-classes/minimal.zip"))) {
+            file.centralDirectory.entries.get("AppxManifest.xml").uncompressedSize = -1;
+
+            Exception e = assertThrows(IOException.class, () -> file.getInputStream("AppxManifest.xml", 128));
+            assertEquals("message", "The entry AppxManifest.xml is too large to be read (18446744073709551615 bytes)", e.getMessage());
         }
     }
 
