@@ -41,6 +41,7 @@ import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.poifs.property.DirectoryProperty;
 import org.apache.poi.poifs.property.DocumentProperty;
 import org.apache.poi.poifs.property.Property;
+import org.apache.poi.poifs.property.RootProperty;
 import org.apache.poi.util.IOUtils;
 import org.bouncycastle.asn1.ASN1Object;
 import org.bouncycastle.asn1.DERNull;
@@ -186,7 +187,7 @@ public class MSIFile implements Signable {
         for (Property property : sortedEntries.values()) {
             if (!property.isDirectory()) {
                 String name = new MSIStreamName(property.getName()).decode();
-                if (name.equals(DIGITAL_SIGNATURE_ENTRY_NAME)) {
+                if (node instanceof RootProperty && name.equals(DIGITAL_SIGNATURE_ENTRY_NAME)) {
                     continue;
                 }
 

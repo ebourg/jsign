@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.poi.poifs.filesystem.DirectoryEntry;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.bouncycastle.util.encoders.Hex;
 import org.junit.Assume;
@@ -82,6 +83,26 @@ public class MSIFileTest {
 
         try (MSIFile file = new MSIFile(targetFile)) {
             assertEquals("digest", "e9adb71206c30b1c8875dce692c7ec44c4db419358cb696f0c6714adb57eaff8", Hex.toHexString(file.computeDigest(SHA256)));
+        }
+    }
+
+    @Test
+    public void testComputeDigestWithSignatureStreamInSubStorage() throws Exception {
+        File sourceFile = new File("target/test-classes/minimal.msi");
+        File targetFile = new File("target/test-classes/minimal-with-signature-stream-in-sub-storage.msi");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        try (POIFSFileSystem fs = new POIFSFileSystem(targetFile, false)) {
+            DirectoryEntry storage = fs.getRoot().createDirectory("Storage");
+            storage.createDocument("Stream", new ByteArrayInputStream("Ordinary stream in a sub storage".getBytes(UTF_8)));
+            // only the DigitalSignature stream of the root storage is excluded from the digest
+            storage.createDocument("\u0005DigitalSignature", new ByteArrayInputStream("Stream named DigitalSignature in a sub storage".getBytes(UTF_8)));
+            fs.writeFilesystem();
+        }
+
+        try (MSIFile file = new MSIFile(targetFile)) {
+            assertEquals("digest", "f47731642fc38b0cfda3b4c12db3bb7b044e9b030d2428ce690e52af0c9102e5", Hex.toHexString(file.computeDigest(SHA256)));
         }
     }
 
