@@ -26,6 +26,8 @@ import java.io.PrintWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
+import java.security.GeneralSecurityException;
+import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
@@ -43,14 +45,21 @@ import org.apache.commons.io.IOUtils;
 import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.x509.ExtendedKeyUsage;
 import org.bouncycastle.asn1.x509.KeyPurposeId;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cert.jcajce.JcaCertStoreBuilder;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cms.CMSException;
 import org.bouncycastle.cms.CMSSignedData;
+import org.bouncycastle.cms.SignerInformation;
+import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
+import org.bouncycastle.operator.OperatorCreationException;
 import org.bouncycastle.util.encoders.Hex;
 
 import net.jsign.asn1.authenticode.CertificateTrustList;
 import net.jsign.asn1.authenticode.TrustedSubject;
 
 import static java.nio.charset.StandardCharsets.*;
+import static net.jsign.asn1.authenticode.AuthenticodeObjectIdentifiers.*;
 
 /**
  * Tool to import the certificates trusted by Microsoft for code signing and timestamping.
@@ -146,11 +155,43 @@ public class MicrosoftAuthRootImporter {
 
     /**
      * Downloads the Windows trusted root certificates list (from http://ctldl.windowsupdate.com/msdownload/update/v3/static/trustedr/en/authroot.stl)
+     * and verifies its signature.
      */
-    private static CertificateTrustList getWindowsCertificateTrustList() throws IOException, CMSException {
+    private static CertificateTrustList getWindowsCertificateTrustList() throws IOException, GeneralSecurityException, CMSException, OperatorCreationException {
         byte[] data = fetch(new URL("http://ctldl.windowsupdate.com/msdownload/update/v3/static/trustedr/en/authroot.stl"));
-        ASN1Sequence content = (ASN1Sequence) new CMSSignedData(data).getSignedContent().getContent();
+        CMSSignedData signedData = new CMSSignedData(data);
+        verifyCertificateTrustList(signedData);
+        System.err.println("Verified the signature of the certificate trust list");
+
+        ASN1Sequence content = (ASN1Sequence) signedData.getSignedContent().getContent();
         return new CertificateTrustList(content);
+    }
+
+    /**
+     * Verifies the content type, the integrity and the certificate chain of the signed certificate trust list.
+     * The certificates missing from the chain are downloaded from the URLs in their Authority Information Access extension.
+     *
+     * @param signedData the signed certificate trust list
+     */
+    private static void verifyCertificateTrustList(CMSSignedData signedData) throws GeneralSecurityException, CMSException, OperatorCreationException {
+        if (!OID_CTL.getId().equals(signedData.getSignedContentTypeOID())) {
+            throw new SignatureException("The signed content is not a certificate trust list: " + signedData.getSignedContentTypeOID());
+        }
+
+        SignerInformation signer = signedData.getSignerInfos().getSigners().iterator().next();
+        X509CertificateHolder holder = (X509CertificateHolder) signedData.getCertificates().getMatches(signer.getSID()).iterator().next();
+        X509Certificate signerCertificate = new JcaX509CertificateConverter().getCertificate(holder);
+
+        if (!signer.verify(new JcaSimpleSignerInfoVerifierBuilder().build(signerCertificate))) {
+            throw new SignatureException("Invalid signature of the certificate trust list");
+        }
+
+        CertificateChain chain = CertificateChain.build(signerCertificate, new JcaCertStoreBuilder().addCertificates(signedData.getCertificates()).build()).complete();
+
+        new CertificateVerifier()
+                .withKeyPurposeId(KeyPurposeId.getInstance(OID_ROOT_LIST_SIGNER))
+                .withTrustedKey(new PublicKeyHash("c9905b0ee01202293ca026e64f08412442c5504c06e44ca7e9726d61f20e4089")) // Microsoft Root Certificate Authority 2010
+                .verify(chain.toList());
     }
 
     private static byte[] fetch(URL url) throws IOException {
