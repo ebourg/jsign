@@ -89,7 +89,7 @@ public class MSCabinetFile implements Signable {
      * @throws IOException if an I/O error occurs
      */
     public MSCabinetFile(File file) throws IOException {
-        this(ChannelUtils.openReadWriteOrReadOnly(file));
+        this(ChannelUtils.openReadWriteOrReadOnly(file), true);
     }
 
     /**
@@ -99,6 +99,10 @@ public class MSCabinetFile implements Signable {
      * @throws IOException if an I/O error occurs
      */
     public MSCabinetFile(SeekableByteChannel channel) throws IOException {
+        this(channel, false);
+    }
+
+    private MSCabinetFile(SeekableByteChannel channel, boolean closeOnFailure) throws IOException {
         this.channel = channel;
 
         try {
@@ -119,8 +123,10 @@ public class MSCabinetFile implements Signable {
                     throw new IOException("MSCabinet file is corrupt: the declared size of the file (" + header.cbCabinet + ") and the size of the signature (" + cabsig.length + ") are inconsistent with the actual size of the file (" + channel.size() + ")");
                 }
             }
-        } catch (IOException e) {
-            channel.close();
+        } catch (IOException | RuntimeException e) {
+            if (closeOnFailure) {
+                channel.close();
+            }
             throw e;
         }
     }

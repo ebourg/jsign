@@ -76,7 +76,7 @@ public class CatalogFile implements Signable {
      * @throws IOException if an I/O error occurs
      */
     public CatalogFile(File file) throws IOException {
-        this(ChannelUtils.openReadWriteOrReadOnly(file));
+        this(ChannelUtils.openReadWriteOrReadOnly(file), true);
     }
 
     /**
@@ -86,15 +86,25 @@ public class CatalogFile implements Signable {
      * @throws IOException if an I/O error occurs
      */
     public CatalogFile(SeekableByteChannel channel) throws IOException {
+        this(channel, false);
+    }
+
+    private CatalogFile(SeekableByteChannel channel, boolean closeOnFailure) throws IOException {
         this.channel = channel;
 
-        channel.position(0);
-
         try {
-            signedData = new CMSSignedData(Channels.newInputStream(channel));
-        } catch (CMSException e) {
-            channel.close();
-            throw new IOException("Catalog file format error", e);
+            channel.position(0);
+
+            try {
+                signedData = new CMSSignedData(Channels.newInputStream(channel));
+            } catch (CMSException e) {
+                throw new IOException("Catalog file format error", e);
+            }
+        } catch (IOException | RuntimeException e) {
+            if (closeOnFailure) {
+                channel.close();
+            }
+            throw e;
         }
     }
 

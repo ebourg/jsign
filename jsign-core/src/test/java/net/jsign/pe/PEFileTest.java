@@ -22,10 +22,12 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.file.StandardOpenOption;
 import java.security.KeyStore;
 import java.util.ArrayList;
 
+import org.apache.commons.compress.utils.SeekableInMemoryByteChannel;
 import org.apache.commons.io.FileUtils;
 import org.bouncycastle.util.encoders.Hex;
 import org.junit.Assume;
@@ -333,6 +335,14 @@ public class PEFileTest {
         try (PEFile file = new PEFile(targetFile)) {
             Exception e = assertThrows(IOException.class, () -> file.computeDigest(SHA256));
             assertEquals("message", "Invalid PE file: the data of a section exceeds the size of the file", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testChannelStateOnFailure() throws Exception {
+        try (SeekableByteChannel channel = new SeekableInMemoryByteChannel(new byte[1024])) {
+            assertThrows(IOException.class, () -> new PEFile(channel));
+            assertTrue("channel closed", channel.isOpen());
         }
     }
 }

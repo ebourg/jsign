@@ -99,7 +99,7 @@ public class PEFile implements Signable {
      * @throws IOException if an I/O error occurs
      */
     public PEFile(File file) throws IOException {
-        this(ChannelUtils.openReadWriteOrReadOnly(file));
+        this(ChannelUtils.openReadWriteOrReadOnly(file), true);
     }
 
     /**
@@ -110,6 +110,10 @@ public class PEFile implements Signable {
      * @since 2.0
      */
     public PEFile(SeekableByteChannel channel) throws IOException {
+        this(channel, false);
+    }
+
+    private PEFile(SeekableByteChannel channel, boolean closeOnFailure) throws IOException {
         this.channel = channel;
         
         try {
@@ -132,8 +136,10 @@ public class PEFile implements Signable {
                 throw new IOException("PE signature not found as expected at offset 0x" + Long.toHexString(peHeaderOffset));
             }
 
-        } catch (IOException e) {
-            channel.close();
+        } catch (IOException | RuntimeException e) {
+            if (closeOnFailure) {
+                channel.close();
+            }
             throw e;
         }
     }

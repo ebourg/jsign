@@ -81,6 +81,7 @@ See https://ebourg.github.io/jsign for more information.
 * The JCA provider no longer requires the algorithm to be appended to the alias when signing with Google Cloud KMS
 * API changes:
   * New `SigningService.containsAlias(String)` method for the signing services unable to list their aliases
+  * The `PEFile`, `MSCabinetFile` and `CatalogFile` constructors no longer close the channel specified when the file is invalid
 * Upgraded Bouncy Castle LTS to 2.73.14
 
 #### Version 7.6 (2026-10-12)

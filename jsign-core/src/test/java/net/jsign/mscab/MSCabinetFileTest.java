@@ -289,4 +289,12 @@ public class MSCabinetFileTest {
             assertFalse(header.hasSignature());
         }
     }
+
+    @Test
+    public void testChannelStateOnFailure() throws Exception {
+        try (SeekableByteChannel channel = new SeekableInMemoryByteChannel(new byte[1024])) {
+            assertThrows(IOException.class, () -> new MSCabinetFile(channel));
+            assertTrue("channel closed", channel.isOpen());
+        }
+    }
 }
