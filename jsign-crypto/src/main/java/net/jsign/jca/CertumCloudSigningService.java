@@ -46,7 +46,7 @@ import net.jsign.DigestAlgorithm;
  * the alias of a certificate is either its common name, its SHA-1 fingerprint in hexadecimal or the beginning
  * of the fingerprint.
  *
- * @since 8.0
+ * @since 7.7
  */
 public class CertumCloudSigningService implements SigningService {
 

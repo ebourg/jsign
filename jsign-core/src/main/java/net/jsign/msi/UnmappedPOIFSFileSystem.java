@@ -23,7 +23,7 @@ import java.io.IOException;
  * POI file system modifying the file in place without mapping it in memory.
  * The free blocks at the end of the file are removed when the file is written.
  *
- * @since 8.0
+ * @since 7.6
  */
 class UnmappedPOIFSFileSystem extends TrimmablePOIFSFileSystem {
 

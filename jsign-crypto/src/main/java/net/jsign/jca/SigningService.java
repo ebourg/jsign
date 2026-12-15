@@ -43,7 +43,7 @@ public interface SigningService {
      * Tells if the alias specified exists.
      *
      * @param alias the name of the certificate
-     * @since 8.0
+     * @since 7.7
      */
     default boolean containsAlias(String alias) throws KeyStoreException {
         return aliases().contains(alias);

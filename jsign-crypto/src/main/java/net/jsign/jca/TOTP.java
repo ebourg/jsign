@@ -24,7 +24,7 @@ import javax.crypto.spec.SecretKeySpec;
 /**
  * Time-based one-time password generator (RFC 6238).
  *
- * @since 8.0
+ * @since 7.7
  */
 class TOTP {
 
