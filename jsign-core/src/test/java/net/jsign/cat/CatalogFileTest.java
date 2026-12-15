@@ -17,7 +17,10 @@
 package net.jsign.cat;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.channels.SeekableByteChannel;
 
+import org.apache.commons.compress.utils.SeekableInMemoryByteChannel;
 import org.apache.commons.io.FileUtils;
 import org.junit.Assume;
 import org.junit.Test;
@@ -47,6 +50,14 @@ public class CatalogFileTest {
         try (WindowsReadOnlyFileLock lock = new WindowsReadOnlyFileLock(destFile)) {
             lock.lock();
             assertTrue(CatalogFile.isCatalogFile(destFile));
+        }
+    }
+
+    @Test
+    public void testChannelStateOnFailure() throws Exception {
+        try (SeekableByteChannel channel = new SeekableInMemoryByteChannel(new byte[1024])) {
+            assertThrows(IOException.class, () -> new CatalogFile(channel));
+            assertTrue("channel closed", channel.isOpen());
         }
     }
 }
