@@ -34,7 +34,7 @@ import net.jsign.script.PowerShellXMLScript;
 public class PowerShellXMLSignableProvider extends ExtensionBasedSignableProvider {
 
     public PowerShellXMLSignableProvider() {
-        super("ps1xml");
+        super("ps1xml", "psc1", "cdxml");
     }
 
     @Override

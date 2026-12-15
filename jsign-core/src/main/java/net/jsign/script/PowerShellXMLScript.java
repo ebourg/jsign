@@ -26,7 +26,7 @@ import net.jsign.asn1.authenticode.SpcSipInfo;
 import net.jsign.asn1.authenticode.SpcUuid;
 
 /**
- * A PowerShell script in XML format (.ps1xml).
+ * A PowerShell file in XML format (.ps1xml, .psc1, .cdxml).
  *
  * @author Emmanuel Bourg
  * @since 3.0
