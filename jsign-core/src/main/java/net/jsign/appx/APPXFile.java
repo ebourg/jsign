@@ -95,8 +95,6 @@ public class APPXFile extends ZipFile implements Signable {
 
     @Override
     public byte[] computeDigest(DigestAlgorithm digestAlgorithm) throws IOException {
-        addContentType("/" + SIGNATURE_ENTRY, "application/vnd.ms-appx.signature");
-
         // digest the file records
         long endOfContentOffset = centralDirectory.centralDirectoryOffset;
         if (centralDirectory.entries.containsKey(SIGNATURE_ENTRY)) {
@@ -154,6 +152,8 @@ public class APPXFile extends ZipFile implements Signable {
 
     @Override
     public ASN1Object createIndirectData(DigestAlgorithm digestAlgorithm) throws IOException {
+        addContentType("/" + SIGNATURE_ENTRY, "application/vnd.ms-appx.signature");
+
         AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(digestAlgorithm.oid, DERNull.INSTANCE);
         DigestInfo digestInfo = new DigestInfo(algorithmIdentifier, computeDigest(digestAlgorithm));
 
