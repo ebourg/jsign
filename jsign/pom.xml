@@ -65,7 +65,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.14</version>
+        <version>0.8.16</version>
         <executions>
           <execution>
             <id>jacoco-report</id>
@@ -251,7 +251,7 @@
       <plugin>
         <groupId>com.github.siom79.japicmp</groupId>
         <artifactId>japicmp-maven-plugin</artifactId>
-        <version>0.24.2</version>
+        <version>0.28.0</version>
         <executions>
           <execution>
             <phase>verify</phase>

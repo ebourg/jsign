@@ -61,7 +61,7 @@
       <plugin>
         <groupId>com.github.siom79.japicmp</groupId>
         <artifactId>japicmp-maven-plugin</artifactId>
-        <version>0.24.2</version>
+        <version>0.28.0</version>
         <executions>
           <execution>
             <phase>verify</phase>
@@ -97,7 +97,7 @@
       -->
       <plugin>
         <artifactId>maven-jar-plugin</artifactId>
-        <version>3.4.2</version>
+        <version>3.5.1</version>
         <executions>
           <execution>
             <goals>

@@ -32,7 +32,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.14.1</version>
+        <version>3.16.0</version>
         <configuration>
           <annotationProcessorPaths>
             <path>
@@ -46,7 +46,7 @@
       <plugin>
         <groupId>org.apache.maven.surefire</groupId>
         <artifactId>surefire</artifactId>
-        <version>3.5.4</version>
+        <version>3.7.0</version>
         <configuration>
           <skip>true</skip>
         </configuration>
@@ -68,6 +68,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-install-plugin</artifactId>
+        <version>3.2.0</version>
         <configuration>
           <skip>true</skip>
         </configuration>
@@ -90,6 +91,7 @@
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>exec-maven-plugin</artifactId>
+            <version>3.8.0</version>
             <executions>
               <execution>
                 <id>benchmark</id>
