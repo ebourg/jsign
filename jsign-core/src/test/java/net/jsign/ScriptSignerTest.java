@@ -28,6 +28,7 @@ import org.junit.Ignore;
 import org.junit.Test;
 
 import static net.jsign.DigestAlgorithm.*;
+import static org.junit.Assert.*;
 
 public abstract class ScriptSignerTest {
 
@@ -321,5 +322,19 @@ public abstract class ScriptSignerTest {
         Signable script = Signable.of(targetFile, encoding);
         
         SignatureAssert.assertSigned(script, SHA1);
+    }
+
+    @Test
+    public void testDefaultEncoding() throws Exception {
+        // create the test file without the bom
+        String content = FileUtils.readFileToString(new File("target/test-classes/hello-world." + getFileExtension()), StandardCharsets.UTF_8);
+        content = content.replace("Hello World", "Halló heimur ‰ẍ");
+
+        File file = new File("target/test-classes/hello-world-default-encoding." + getFileExtension());
+        FileUtils.writeStringToFile(file, content, StandardCharsets.UTF_8);
+
+        try (Signable script1 = Signable.of(file); Signable script2 = Signable.of(file, StandardCharsets.UTF_8)) {
+            assertArrayEquals("digest", script2.computeDigest(SHA256), script1.computeDigest(SHA256));
+        }
     }
 }
