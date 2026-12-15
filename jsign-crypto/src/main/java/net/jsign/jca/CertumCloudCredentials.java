@@ -52,7 +52,7 @@ import net.jsign.OSUtils;
  * <p>A one-time password is accepted only once by the service, the access token is therefore cached on the disk
  * and reused by the subsequent invocations until it expires.</p>
  *
- * @since 8.0
+ * @since 7.7
  */
 public class CertumCloudCredentials {
 

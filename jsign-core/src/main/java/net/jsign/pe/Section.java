@@ -19,7 +19,7 @@ package net.jsign.pe;
 /**
  * Header of a section of a PE file.
  *
- * @since 8.0
+ * @since 7.7
  */
 class Section {
 

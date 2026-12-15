@@ -70,21 +70,29 @@ See https://ebourg.github.io/jsign for more information.
 
 #### Version 8.0 (in development)
 
-* New signing service: Certum Code Signing in the Cloud (SimplySign)
-* New signing service: Encryption Consulting CodeSign Secure
-* New signing service: OVHcloud Key Management Service
-* New signing service: Scaleway Key Manager
+* New signing services:
+  * Encryption Consulting CodeSign Secure
+  * OVHcloud Key Management Service
+  * Scaleway Key Manager
 * New `verify` command to verify the signatures of a file and display a diagnostic of the issues found
 * New `show` command to display the signatures of a file (contributed by Daniel Schaefer)
 * The new `--nonProxyHosts` parameter allows to specify hosts that should bypass the HTTP proxy
 * The new `--lazy` signing parameter skips files that are already signed
 * The `remove` command can now filter signatures by digest algorithm and certificate name
-* PowerShell console files (.psc1) and cmdlet definition files (.cdxml) can now be signed
-* Managed Object Format files (.mof) can now be signed
+* PowerShell console files (.psc1), cmdlet definition files (.cdxml) and Managed Object Format files (.mof) can now be signed
 * Timed-out connections to the cloud signing services are now retried
 * Failed connections due to HTTP 429 and 5xx errors are retried with an exponential backoff (contributed by Simon Schwendele)
 * Jsign now retries loading PKCS#11 keystores if the token is not ready (contributed by Saad Benbouzid)
 * The error message displayed when the PE certificate table is corrupted has been improved
+* Password files with a byte order mark are now supported (UTF-8 and UTF-16)
+* The expiration and the audience of the Azure access tokens are now verified before signing
+* The default timestamping authority is now DigiCert instead of Sectigo
+* API changes:
+  * The new JsignTool class provides a high level API equivalent to the command line tool
+
+#### Version 7.7 (2026-12-15)
+
+* New signing service: Certum Code Signing in the Cloud (SimplySign)
 * The bash completion script now supports the `--tsmode` and `--alg` parameters
 * Azure Artifact Signing now uses the API version 2024-06-15 (contributed by Michael Šabrňák)
 * The signatures modified by the `tag` command are no longer ignored by Windows
@@ -95,13 +103,9 @@ See https://ebourg.github.io/jsign for more information.
 * Fixed the parsing of NuGet packages between 2GB and 4GB
 * Fixed the signing of bom-less UTF-8 encoded .vbs, .js and .ps1xml files when the encoding isn't specified
 * Zip bombs in APPX/MSIX and NuGet files no longer cause an OutOfMemoryError
-* Password files with a byte order mark are now supported (UTF-8 and UTF-16)
 * The JCA provider now works with apksigner when signing with Azure Artifact Signing or Keyfactor SignServer
 * The JCA provider no longer requires the algorithm to be appended to the alias when signing with Google Cloud KMS
-* The expiration and the audience of the Azure access tokens are now verified before signing
-* The default timestamping authority is now DigiCert instead of Sectigo
 * API changes:
-  * The new JsignTool class provides a high level API equivalent to the command line tool
   * New `SigningService.containsAlias(String)` method for the signing services unable to list their aliases
   * The `PEFile`, `MSCabinetFile` and `CatalogFile` constructors no longer close the channel specified when the file is invalid
 * Upgraded Bouncy Castle LTS to 2.73.14

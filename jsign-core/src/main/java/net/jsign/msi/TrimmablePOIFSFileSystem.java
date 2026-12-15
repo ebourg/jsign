@@ -25,7 +25,7 @@ import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 /**
  * POI file system computing the size of the file without the free blocks at the end.
  *
- * @since 8.0
+ * @since 7.7
  */
 class TrimmablePOIFSFileSystem extends POIFSFileSystem {
 
