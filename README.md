@@ -64,7 +64,7 @@ See https://ebourg.github.io/jsign for more information.
 
 ## Changes
 
-#### Version 7.7 (in development)
+#### Version 7.7 (2026-12-15)
 
 * New signing service: Certum Code Signing in the Cloud (SimplySign)
 * The bash completion script now supports the `--tsmode` and `--alg` parameters
