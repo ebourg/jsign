@@ -147,6 +147,11 @@ public class SignatureVerifierTest {
     }
 
     @Test
+    public void testVerifyManagedObjectFormat() throws Exception {
+        testSignAndVerify(new File("target/test-classes/hello-world.mof"));
+    }
+
+    @Test
     public void testVerifyNuget() throws Exception {
         testSignAndVerify(new File("target/test-classes/nuget/minimal.1.0.0.nupkg"));
     }

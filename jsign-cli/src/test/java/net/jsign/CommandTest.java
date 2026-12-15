@@ -46,6 +46,7 @@ public class CommandTest {
                 "target/test-classes/minimal.appxbundle",
                 "target/test-classes/minimal.navx",
                 "target/test-classes/hello-world.js",
+                "target/test-classes/hello-world.mof",
                 "target/test-classes/hello-world.ps1",
                 "target/test-classes/hello-world.ps1xml",
                 "target/test-classes/hello-world.vbs",

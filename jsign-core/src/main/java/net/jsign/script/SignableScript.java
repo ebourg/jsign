@@ -153,18 +153,18 @@ abstract class SignableScript implements Signable {
     private Pattern getSignatureBlockPattern() {
         return Pattern.compile("(?s)" +
                 "\\r\\n" +
-                getSignatureStart() + "\\r\\n" +
+                Pattern.quote(getSignatureStart()) + "\\r\\n" +
                 "(?<signatureBlock>.*)" +
-                getSignatureEnd() + "\\r\\n");
+                Pattern.quote(getSignatureEnd()) + "\\r\\n");
     }
 
     /** Pattern for removing signatures, even if the file EOL was converted to LF */
     private Pattern getSignatureBlockRemovalPattern() {
         return Pattern.compile("(?s)" +
                 "\\r?\\n" +
-                getSignatureStart() + "\\r?\\n" +
+                Pattern.quote(getSignatureStart()) + "\\r?\\n" +
                 ".*" +
-                getSignatureEnd() + "\\r?\\n");
+                Pattern.quote(getSignatureEnd()) + "\\r?\\n");
     }
 
     @Override

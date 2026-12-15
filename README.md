@@ -80,6 +80,7 @@ See https://ebourg.github.io/jsign for more information.
 * The new `--lazy` signing parameter skips files that are already signed
 * The `remove` command can now filter signatures by digest algorithm and certificate name
 * PowerShell console files (.psc1) and cmdlet definition files (.cdxml) can now be signed
+* Managed Object Format files (.mof) can now be signed
 * Timed-out connections to the cloud signing services are now retried
 * Failed connections due to HTTP 429 and 5xx errors are retried with an exponential backoff (contributed by Simon Schwendele)
 * Jsign now retries loading PKCS#11 keystores if the token is not ready (contributed by Saad Benbouzid)

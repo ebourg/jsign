@@ -36,7 +36,7 @@ _jsign()
         return 0
     fi
 
-    local pattern="!*.@(exe|dll|cpl|ocx|sys|scr|drv|efi|ps1|psm1|psd1|vbs|vbe|js|jse|ps1xml|psc1|cdxml|wsf|msi|msp|cab|cat|appx|appxbundle|msix|msixbundle|navx|app|nupkg)"
+    local pattern="!*.@(exe|dll|cpl|ocx|sys|scr|drv|efi|ps1|psm1|psd1|vbs|vbe|js|jse|ps1xml|psc1|cdxml|mof|wsf|msi|msp|cab|cat|appx|appxbundle|msix|msixbundle|navx|app|nupkg)"
 
     case $prev in
         -s|--keystore|--keyfile|-c|--certfile)

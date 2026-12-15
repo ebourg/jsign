@@ -1,0 +1,9 @@
+/* Hello World! */
+instance of MSFT_FileDirectoryConfiguration as $File
+{
+ ResourceID = "[File]HelloWorld";
+ DestinationPath = "C:\\hello-world.txt";
+ Contents = "Hello World!";
+ ModuleName = "PSDesiredStateConfiguration";
+ ModuleVersion = "1.0";
+};
