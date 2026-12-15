@@ -34,6 +34,7 @@ import org.junit.Test;
 
 import net.jsign.AuthenticodeSigner;
 import net.jsign.KeyStoreBuilder;
+import net.jsign.zip.ZipFile;
 
 import static java.nio.charset.StandardCharsets.*;
 import static net.jsign.DigestAlgorithm.*;
@@ -42,6 +43,21 @@ import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
 public class APPXFileTest {
+
+    @Test
+    public void testInvalidPackage() throws Exception {
+        File sourceFile = new File("target/test-classes/minimal.msix");
+        File targetFile = new File("target/test-classes/minimal-invalid.msix");
+
+        FileUtils.copyFile(sourceFile, targetFile);
+
+        try (ZipFile zip = new ZipFile(targetFile)) {
+            zip.renameEntry("[Content_Types].xml", "[Content_Types].old");
+        }
+
+        Exception e = assertThrows(IOException.class, () -> new APPXFile(targetFile));
+        assertEquals("message", "Invalid APPX/MSIX package, [Content_Types].xml is missing", e.getMessage());
+    }
 
     @Test
     public void testGetSignaturesFromUnsignedPackage() throws Exception {

@@ -27,6 +27,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.compress.utils.SeekableInMemoryByteChannel;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.junit.Test;
@@ -286,6 +287,14 @@ public class ZipFileTest {
 
         Exception e = assertThrows(IOException.class, () -> new ZipFile(modified));
         assertEquals("message", "Multi-volume archives are not supported", e.getMessage());
+    }
+
+    @Test
+    public void testChannelStateOnFailure() throws Exception {
+        try (SeekableByteChannel channel = new SeekableInMemoryByteChannel(new byte[1024])) {
+            assertThrows(IOException.class, () -> new ZipFile(channel));
+            assertTrue("channel closed", channel.isOpen());
+        }
     }
 
     @Test

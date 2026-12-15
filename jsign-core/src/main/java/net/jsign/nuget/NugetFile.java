@@ -71,7 +71,6 @@ public class NugetFile extends ZipFile implements Signable {
      */
     public NugetFile(File file) throws IOException {
         super(file);
-        verifyPackage();
     }
 
     /**
@@ -82,10 +81,10 @@ public class NugetFile extends ZipFile implements Signable {
      */
     public NugetFile(SeekableByteChannel channel) throws IOException {
         super(channel);
-        verifyPackage();
     }
 
-    private void verifyPackage() throws IOException {
+    @Override
+    protected void checkEntries() throws IOException {
         if (centralDirectory.entries.get("[Content_Types].xml") == null) {
             throw new IOException("Invalid NuGet package, [Content_Types].xml is missing");
         }

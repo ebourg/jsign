@@ -73,7 +73,6 @@ public class APPXFile extends ZipFile implements Signable {
      */
     public APPXFile(File file) throws IOException {
         super(file);
-        verifyPackage();
     }
 
     /**
@@ -84,10 +83,10 @@ public class APPXFile extends ZipFile implements Signable {
      */
     public APPXFile(SeekableByteChannel channel) throws IOException {
         super(channel);
-        verifyPackage();
     }
 
-    private void verifyPackage() throws IOException {
+    @Override
+    protected void checkEntries() throws IOException {
         if (centralDirectory.entries.get("[Content_Types].xml") == null) {
             throw new IOException("Invalid APPX/MSIX package, [Content_Types].xml is missing");
         }
