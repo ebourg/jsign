@@ -39,9 +39,11 @@ class SignatureIntegrityRule extends VerificationRule {
 
         try {
             SignerInformationVerifier verifier = new JcaSimpleSignerInfoVerifierBuilder().build(context.getSignerCertificate());
-            signerInformation.verify(verifier);
-
-            return new CheckResult(getName(), PASSED, "Signature data is valid");
+            if (signerInformation.verify(verifier)) {
+                return new CheckResult(getName(), PASSED, "Signature data is valid");
+            } else {
+                return new CheckResult(getName(), FAILED, "Signature data is invalid");
+            }
         } catch (OperatorCreationException | CMSException e) {
             return new CheckResult(getName(), FAILED, "Signature data is invalid", e);
         }

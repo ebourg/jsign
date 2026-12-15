@@ -30,10 +30,15 @@ import java.time.ZoneOffset;
 import java.util.Date;
 
 import org.apache.commons.io.FileUtils;
+import org.bouncycastle.asn1.ASN1Encodable;
+import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.DEROctetString;
+import org.bouncycastle.asn1.DERSet;
+import org.bouncycastle.asn1.cms.AttributeTable;
 import org.bouncycastle.asn1.cms.ContentInfo;
 import org.bouncycastle.asn1.cms.SignedData;
+import org.bouncycastle.asn1.cms.SignerInfo;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.asn1.x509.DigestInfo;
 import org.bouncycastle.cms.CMSSignedData;
@@ -46,7 +51,9 @@ import net.jsign.DigestAlgorithm;
 import net.jsign.KeyStoreBuilder;
 import net.jsign.MockSignable;
 import net.jsign.Signable;
+import net.jsign.asn1.authenticode.AuthenticodeObjectIdentifiers;
 import net.jsign.asn1.authenticode.SpcIndirectDataContent;
+import net.jsign.asn1.authenticode.SpcSpOpusInfo;
 import net.jsign.timestamp.TimestampingMode;
 
 import static net.jsign.DigestAlgorithm.*;
@@ -386,6 +393,61 @@ public class SignatureVerifierTest {
                 signedData.getCertificates(),
                 signedData.getCRLs(),
                 signedData.getSignerInfos());
+
+        return new CMSSignedData(new ContentInfo(signature.toASN1Structure().getContentType(), modifiedSignedData));
+    }
+
+    @Test
+    public void testVerifyForgedSignedAttribute() throws Exception {
+        File srcFile = new File("target/test-classes/wineyes.exe");
+        File destFile = new File("target/test-classes/wineyes-verified-with-forged-signed-attribute.exe");
+        FileUtils.copyFile(srcFile, destFile);
+
+        AuthenticodeSigner signer = new AuthenticodeSigner(getKeyStore(), ALIAS, PRIVATE_KEY_PASSWORD).withTimestamping(false);
+
+        try (Signable signable = Signable.of(destFile)) {
+            signer.sign(signable);
+
+            CMSSignedData signature = signable.getSignatures().get(0);
+            signature = modifySignedAttribute(signature, AuthenticodeObjectIdentifiers.SPC_SP_OPUS_INFO_OBJID, new SpcSpOpusInfo("Forged", (String) null));
+            signable.setSignature(signature);
+            signable.save();
+        }
+
+        try (Signable signable = Signable.of(destFile)) {
+            SignatureVerifier verifier = new SignatureVerifier();
+            verifier.addTrustedCertificate(loadCertificate("target/test-classes/keystores/jsign-root-ca.pem"));
+            VerificationResult result = verifier.verify(signable);
+
+            assertFalse("Verification should have failed for a forged signed attribute", result.isValid());
+            assertEquals("number of issues", 1, result.getSignatureVerifications().get(0).getIssues().size());
+
+            CheckResult checkResult = result.getSignatureVerifications().get(0).getIssues().get(0);
+            assertEquals("verification rule", "Signature Integrity", checkResult.getRule());
+            assertEquals("verification message", "Signature data is invalid", checkResult.getMessage());
+        }
+    }
+
+    /**
+     * Modifies a signed attribute of a signature.
+     */
+    public CMSSignedData modifySignedAttribute(CMSSignedData signature, ASN1ObjectIdentifier oid, ASN1Encodable value) throws Exception {
+        SignedData signedData = SignedData.getInstance(signature.toASN1Structure().getContent());
+        SignerInfo signerInfo = SignerInfo.getInstance(signedData.getSignerInfos().getObjectAt(0));
+        AttributeTable attributes = new AttributeTable(signerInfo.getAuthenticatedAttributes()).remove(oid).add(oid, value);
+        SignerInfo modifiedSignerInfo = new SignerInfo(
+                signerInfo.getSID(),
+                signerInfo.getDigestAlgorithm(),
+                new DERSet(attributes.toASN1EncodableVector()),
+                signerInfo.getDigestEncryptionAlgorithm(),
+                signerInfo.getEncryptedDigest(),
+                signerInfo.getUnauthenticatedAttributes());
+        SignedData modifiedSignedData = new SignedData(
+                signedData.getDigestAlgorithms(),
+                signedData.getEncapContentInfo(),
+                signedData.getCertificates(),
+                signedData.getCRLs(),
+                new DERSet(modifiedSignerInfo));
 
         return new CMSSignedData(new ContentInfo(signature.toASN1Structure().getContentType(), modifiedSignedData));
     }
