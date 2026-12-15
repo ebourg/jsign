@@ -193,11 +193,14 @@
                 <option>-keep public class net.jsign.* { *; }</option>
                 <option>-keep public class net.jsign.asn1.authenticode.* { *; }</option>
                 <option>-keep public class net.jsign.asn1.authenticode.* { *; }</option>
+                <option>-keep public class net.jsign.cat.* { *; }</option>
                 <option>-keep public class net.jsign.jca.* { *; }</option>
+                <option>-keep public class net.jsign.mscab.* { *; }</option>
                 <option>-keep public class net.jsign.msi.* { *; }</option>
                 <option>-keep public class net.jsign.pe.* { *; }</option>
                 <option>-keep public class net.jsign.script.* { *; }</option>
                 <option>-keep public class net.jsign.timestamp.* { *; }</option>
+                <option>-keep public class net.jsign.zip.* { *; }</option>
                 <option>-keep public class * implements net.jsign.spi.SignableProvider { *; }</option>
                 <option>-keeppackagenames net.jsign</option>
                 <option>-keepclassmembers class * extends java.lang.Enum { *; }</option>
