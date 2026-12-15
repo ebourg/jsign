@@ -29,6 +29,7 @@ import javax.security.auth.x500.X500Principal;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.bouncycastle.util.encoders.Hex;
 import org.junit.Test;
 
 import net.jsign.AuthenticodeSigner;
@@ -74,6 +75,25 @@ public class APPXFileTest {
             assertTrue("missing content type", contentTypes.contains("<Override PartName=\"/foo.txt\" ContentType=\"text/foo\"/>"));
             assertEquals("number of content types added", 1, StringUtils.countMatches(contentTypes, "text/foo"));
         }
+    }
+
+    @Test
+    public void testComputeDigest() throws Exception {
+        File file = new File("target/test-classes/minimal.msix");
+        byte[] content = FileUtils.readFileToByteArray(file);
+
+        try (APPXFile msix = new APPXFile(file)) {
+            String expectedDigest =
+                    "41505058" + // APPX
+                    "41585043" + "00b7b93f735256d172778f03a2e77e52d5cdce5883e103b7fc7d4ce03446664e" + // AXPC
+                    "41584344" + "66ada982a24408affa69ed47dc37fdbc3a5e3a9e991d51a8b16498c8303ce086" + // AXCD
+                    "41584354" + "7f6c08d87e3a832b3a0ac795a3ea3faa435064d749b9253fae053bd061a88447" + // AXCT
+                    "4158424d" + "31b0e0604667dd18ef62cfe53ecbbb3c086a2859c5e51098571e89fd018a4c9f";  // AXBM
+
+            assertEquals("digest", expectedDigest, Hex.toHexString(msix.computeDigest(SHA256)));
+        }
+
+        assertArrayEquals("package modified", content, FileUtils.readFileToByteArray(file));
     }
 
     @Test
