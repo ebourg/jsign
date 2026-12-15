@@ -55,7 +55,7 @@ public class ZipFile implements Closeable {
      * @throws IOException if an I/O error occurs
      */
     public ZipFile(File file) throws IOException {
-        this(ChannelUtils.openReadWriteOrReadOnly(file));
+        this(ChannelUtils.openReadWriteOrReadOnly(file), true);
     }
 
     /**
@@ -65,9 +65,29 @@ public class ZipFile implements Closeable {
      * @throws IOException if an I/O error occurs
      */
     public ZipFile(SeekableByteChannel channel) throws IOException {
+        this(channel, false);
+    }
+
+    private ZipFile(SeekableByteChannel channel, boolean closeOnFailure) throws IOException {
         this.channel = channel;
-        centralDirectory = new CentralDirectory();
-        centralDirectory.read(channel);
+        try {
+            centralDirectory = new CentralDirectory();
+            centralDirectory.read(channel);
+            checkEntries();
+        } catch (IOException | RuntimeException e) {
+            if (closeOnFailure) {
+                channel.close();
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * Checks if the entries required by the format are present.
+     *
+     * @throws IOException if an entry is missing
+     */
+    protected void checkEntries() throws IOException {
     }
 
     public InputStream getInputStream(String name) throws IOException {
