@@ -101,7 +101,7 @@ abstract class SignableScript implements Signable {
                 if (!isByteOrderMarkSigned()) {
                     bom = in.getBOM().getBytes();
                 }
-            } else if (StandardCharsets.UTF_8.equals(encoding) && !isUTF8AutoDetected()) {
+            } else if (StandardCharsets.UTF_8.equals(this.encoding) && !isUTF8AutoDetected()) {
                 // .vbs, .js and .ps1xml files are decoded as Windows-1252 even when encoded in UTF-8
                 this.encoding = Windows1252Extended.INSTANCE;
             }
