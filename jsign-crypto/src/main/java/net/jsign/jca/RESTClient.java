@@ -246,15 +246,37 @@ class RESTClient {
      */
     private HttpURLConnection open(URL url, HttpURLConnectionHandler configurator) throws IOException {
         int attempt = 1;
+        int redirects = 0;
 
         HttpURLConnection conn;
 
         while (true) {
             try {
                 conn = (HttpURLConnection) url.openConnection();
+                // Redirects are followed manually below so that the authentication
+                // headers set by the configurator (which may use custom header names
+                // such as X-Auth-Token or x-api-key, not stripped by HttpURLConnection)
+                // are never forwarded to a different authority.
+                conn.setInstanceFollowRedirects(false);
                 configurator.handle(conn);
 
                 int responseCode = conn.getResponseCode();
+                if (isRedirect(responseCode) && "GET".equals(conn.getRequestMethod())) {
+                    String location = conn.getHeaderField("Location");
+                    if (location != null) {
+                        URL redirectUrl = new URL(url, location);
+                        if (!isSameAuthority(url, redirectUrl)) {
+                            throw new IOException("Refusing to follow redirect from " + url + " to " + redirectUrl
+                                    + " because the destination authority differs and the request carries authentication headers");
+                        }
+                        if (++redirects > 5) {
+                            throw new IOException("Too many redirects from " + url);
+                        }
+                        conn.disconnect();
+                        url = redirectUrl;
+                        continue;
+                    }
+                }
                 if (isRetryableError(responseCode) && attempt < retries) {
                     if (conn.getErrorStream() != null) {
                         conn.getErrorStream().close();
@@ -278,6 +300,24 @@ class RESTClient {
         }
 
         return conn;
+    }
+
+    private boolean isRedirect(int responseCode) {
+        return responseCode == HttpURLConnection.HTTP_MOVED_PERM
+                || responseCode == HttpURLConnection.HTTP_MOVED_TEMP
+                || responseCode == HttpURLConnection.HTTP_SEE_OTHER
+                || responseCode == 307
+                || responseCode == 308;
+    }
+
+    private boolean isSameAuthority(URL url, URL other) {
+        return url.getProtocol().equalsIgnoreCase(other.getProtocol())
+                && url.getHost().equalsIgnoreCase(other.getHost())
+                && effectivePort(url) == effectivePort(other);
+    }
+
+    private int effectivePort(URL url) {
+        return url.getPort() >= 0 ? url.getPort() : url.getDefaultPort();
     }
 
     private boolean isRetryableError(int responseCode) {

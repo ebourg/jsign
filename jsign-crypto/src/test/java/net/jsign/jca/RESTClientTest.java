@@ -248,6 +248,48 @@ public class RESTClientTest {
         verifyThatRequest().havingMethodEqualTo("GET").havingPathEqualTo("/test").receivedTimes(3);
     }
 
+    @Test
+    public void testSameAuthorityRedirectIsFollowed() throws Exception {
+        onRequest()
+                .havingMethodEqualTo("GET")
+                .havingPathEqualTo("/test")
+                .respond()
+                .withStatus(302)
+                .withHeader("Location", "http://localhost:" + port() + "/moved");
+        onRequest()
+                .havingMethodEqualTo("GET")
+                .havingPathEqualTo("/moved")
+                .respond()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"status\":\"ok\"}");
+
+        RESTClient client = new RESTClient("http://localhost:" + port());
+        client.authentication(conn -> conn.setRequestProperty("X-Auth-Token", "secret"));
+
+        Map<String, ?> response = client.get("/test");
+        assertEquals("ok", response.get("status"));
+        verifyThatRequest().havingMethodEqualTo("GET").havingPathEqualTo("/moved")
+                .havingHeaderEqualTo("X-Auth-Token", "secret").receivedTimes(1);
+    }
+
+    @Test
+    public void testCrossAuthorityRedirectIsRefused() {
+        onRequest()
+                .havingMethodEqualTo("GET")
+                .havingPathEqualTo("/test")
+                .respond()
+                .withStatus(302)
+                .withHeader("Location", "http://127.0.0.1:1/stolen");
+
+        RESTClient client = new RESTClient("http://localhost:" + port());
+        client.authentication(conn -> conn.setRequestProperty("X-Auth-Token", "secret"));
+
+        Exception e = assertThrows(IOException.class, () -> client.get("/test"));
+        assertTrue(e.getMessage().contains("Refusing to follow redirect"));
+        verifyThatRequest().havingMethodEqualTo("GET").havingPathEqualTo("/test").receivedTimes(1);
+    }
+
     private long measureRequestDuration(Callable<Map<String, ?>> request) throws Exception {
         long start = System.currentTimeMillis();
         Map<String, ?> response = request.call();
