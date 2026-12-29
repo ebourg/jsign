@@ -390,8 +390,9 @@ public class PEFile implements Signable {
      * signature and could be used to smuggle content into a validly signed file (CVE-2013-3900). This only applies to
      * regular Authenticode signatures, EFI binaries are allowed to hold multiple entries in the certificate table.
      *
-     * @return the number of unsigned bytes after the signature, or 0 if the certificate table is well formed
+     * @return the number of unsigned bytes after the signature, or 0 if the certificate table holds only the signature
      * @throws IOException if an I/O error occurs
+     * @since 8.0
      */
     public synchronized long getCertificateTableTrailingBytes() throws IOException {
         DataDirectory certificateTable = getDataDirectory(DataDirectoryType.CERTIFICATE_TABLE);
@@ -406,6 +407,42 @@ public class PEFile implements Signable {
 
         long signatureSize = (entries.get(0).getSize() + 7) & ~7L;
         return Math.max(0, certificateTable.getSize() - signatureSize);
+    }
+
+    /**
+     * Tells if the extra bytes in the certificate table after the signature are all zeros. Windows tolerates zero
+     * padding after the signature (unless the EnableCertPaddingCheck option is enabled), but rejects any other
+     * trailing content.
+     *
+     * @return true if the bytes after the signature are all zeros, or if there are none
+     * @throws IOException if an I/O error occurs
+     * @since 8.0
+     */
+    public synchronized boolean isCertificateTableTrailingDataZeroed() throws IOException {
+        long remaining = getCertificateTableTrailingBytes();
+        if (remaining == 0) {
+            return true;
+        }
+
+        DataDirectory certificateTable = getDataDirectory(DataDirectoryType.CERTIFICATE_TABLE);
+        long position = certificateTable.getVirtualAddress() + certificateTable.getSize() - remaining;
+        byte[] buffer = new byte[(int) Math.min(remaining, 8192)];
+
+        while (remaining > 0) {
+            int read = read(buffer, position, 0);
+            if (read <= 0) {
+                break;
+            }
+            for (int i = 0; i < Math.min(read, remaining); i++) {
+                if (buffer[i] != 0) {
+                    return false;
+                }
+            }
+            position += read;
+            remaining -= read;
+        }
+
+        return true;
     }
 
     /**

@@ -23,6 +23,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.security.KeyStore;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import org.apache.commons.io.FileUtils;
 import org.bouncycastle.util.encoders.Hex;
@@ -245,10 +246,13 @@ public class PEFileTest {
         }
     }
 
-    @Test
-    public void testCertificateTableWithExtraData() throws Exception {
+    /**
+     * Signs a copy of wineyes.exe, appends the specified bytes at the end of the file and extends the certificate
+     * table over them, then returns the result of the certificate table check.
+     */
+    private CheckResult checkCertificateTableWithExtraData(String filename, byte[] extra) throws Exception {
         File sourceFile = new File("target/test-classes/wineyes.exe");
-        File targetFile = new File("target/test-classes/wineyes-cert-table-extra-data.exe");
+        File targetFile = new File("target/test-classes/" + filename);
         FileUtils.copyFile(sourceFile, targetFile);
 
         KeyStore keystore = new KeyStoreBuilder().keystore("target/test-classes/keystores/keystore.jks").storepass("password").build();
@@ -267,28 +271,23 @@ public class PEFileTest {
             digest = file.computeDigest(SHA256);
         }
 
-        // append data at the end of the file and extend the certificate table over it
-        int extra = 32;
         try (RandomAccessFile raf = new RandomAccessFile(targetFile, "rw")) {
             raf.seek(raf.length());
-            raf.write(new byte[extra]);
+            raf.write(extra);
         }
         try (PEFile file = new PEFile(targetFile)) {
-            file.getDataDirectory(DataDirectoryType.CERTIFICATE_TABLE).write(virtualAddress, (int) (size + extra));
+            file.getDataDirectory(DataDirectoryType.CERTIFICATE_TABLE).write(virtualAddress, (int) (size + extra.length));
         }
 
         try (PEFile file = new PEFile(targetFile)) {
             // the appended data sits in the excluded certificate table area, so the file digest is unchanged
             assertArrayEquals("digest", digest, file.computeDigest(SHA256));
 
-            // the signature is still readable, but the extra data is now reported
+            // the signature is still readable
             assertEquals("number of signatures", 1, file.getSignatures().size());
-            assertEquals("trailing bytes", extra, file.getCertificateTableTrailingBytes());
+            assertEquals("trailing bytes", extra.length, file.getCertificateTableTrailingBytes());
 
-            // the verification fails because of the smuggled data
             VerificationResult result = new SignatureVerifier().verify(file);
-            assertFalse("valid signature", result.isValid());
-
             CheckResult check = null;
             for (CheckResult c : result.getSignatureVerifications().get(0).getChecks()) {
                 if ("Certificate Table".equals(c.getRule())) {
@@ -296,9 +295,33 @@ public class PEFileTest {
                 }
             }
             assertNotNull("missing certificate table check", check);
-            assertEquals("verification status", CheckResult.Status.FAILED, check.getStatus());
-            assertEquals("verification message", "The certificate table contains " + extra + " extra bytes after the signature", check.getMessage());
+            return check;
         }
+    }
+
+    @Test
+    public void testCertificateTableWithExtraData() throws Exception {
+        byte[] extra = new byte[32];
+        Arrays.fill(extra, (byte) 0x41);
+
+        CheckResult check = checkCertificateTableWithExtraData("wineyes-cert-table-extra-data.exe", extra);
+        assertEquals("verification status", CheckResult.Status.FAILED, check.getStatus());
+        assertEquals("verification message", "The certificate table contains 32 extra bytes after the signature", check.getMessage());
+    }
+
+    @Test
+    public void testCertificateTableWithPadding() throws Exception {
+        // Windows accepts zero padding after the signature as long as the size of the table is a multiple of 8
+        CheckResult check = checkCertificateTableWithExtraData("wineyes-cert-table-padding.exe", new byte[8]);
+        assertEquals("verification status", CheckResult.Status.PASSED, check.getStatus());
+    }
+
+    @Test
+    public void testCertificateTableWithMisalignedPadding() throws Exception {
+        // Windows rejects a certificate table whose size isn't a multiple of 8, even when padded with zeros
+        CheckResult check = checkCertificateTableWithExtraData("wineyes-cert-table-misaligned-padding.exe", new byte[3]);
+        assertEquals("verification status", CheckResult.Status.FAILED, check.getStatus());
+        assertEquals("verification message", "The size of the certificate table isn't a multiple of 8 (3 extra bytes after the signature)", check.getMessage());
     }
 
     @Test

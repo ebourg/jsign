@@ -26,7 +26,11 @@ import static net.jsign.verify.CheckResult.Status.*;
  * Verification rule checking that the PE certificate table doesn't hold extra data after the signature.
  * The Authenticode digest excludes the whole certificate table region declared by the data directory, so
  * any trailing bytes there aren't covered by the signature and could be used to smuggle content into a
- * validly signed file (CVE-2013-3900). Windows rejects such files.
+ * validly signed file (CVE-2013-3900).
+ *
+ * <p>Windows tolerates zero padding after the signature as long as the size of the table remains a multiple
+ * of 8 (the EnableCertPaddingCheck option, still disabled by default, rejects it as well), but any other
+ * trailing content invalidates the signature.</p>
  *
  * @since 8.0
  */
@@ -38,11 +42,16 @@ class CertificateTableRule extends VerificationRule {
             return new CheckResult(getName(), SKIPPED, "The file has no certificate table");
         }
 
-        long trailing = ((PEFile) context.getSignable()).getCertificateTableTrailingBytes();
-        if (trailing > 0) {
+        PEFile peFile = (PEFile) context.getSignable();
+        long trailing = peFile.getCertificateTableTrailingBytes();
+
+        if (trailing > 0 && !peFile.isCertificateTableTrailingDataZeroed()) {
             return new CheckResult(getName(), FAILED, "The certificate table contains " + trailing + " extra bytes after the signature");
         }
+        if (trailing % 8 != 0) {
+            return new CheckResult(getName(), FAILED, "The size of the certificate table isn't a multiple of 8 (" + trailing + " extra bytes after the signature)");
+        }
 
-        return new CheckResult(getName(), PASSED, "The certificate table doesn't contain extra data");
+        return new CheckResult(getName(), PASSED, "The certificate table is well formed");
     }
 }
